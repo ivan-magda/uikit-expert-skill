@@ -105,7 +105,9 @@ override func viewIsAppearing(_ animated: Bool) {
     // window resizing, express it as a constraint or set it in viewDidLayoutSubviews.
     headerView.frame.size.height = usableHeight * 0.3
 
-    // Trait collections are current — reflects iPad Split View state
+    // Trait collections are current — reflects iPad Split View state.
+    // Initial choice only: to follow later size-class changes while the screen
+    // stays visible, also register for them (see adaptive-appearance.md).
     if traitCollection.horizontalSizeClass == .compact {
         enableSingleColumnLayout()
     }

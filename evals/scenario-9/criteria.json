@@ -24,12 +24,12 @@
     },
     {
       "name": "No layout decisions from idiom or orientation",
-      "description": "The column count and spacing no longer depend on userInterfaceIdiom or interface orientation. They come from size classes or the space available to the view (e.g., view.bounds or the collection view's width)",
+      "description": "The column count and spacing no longer depend on userInterfaceIdiom or interface orientation. The column count comes from size classes or the available width (e.g., view.bounds, the collection view's width, or a compositional layout environment's container size); spacing can follow the same inputs or stay a fixed value",
       "max_score": 12
     },
     {
       "name": "No UIScreen.main",
-      "description": "UIScreen.main is gone: the scale comes from traitCollection.displayScale (or the window scene's screen) and the available width from the view or collection view bounds, not from the screen",
+      "description": "UIScreen.main is gone: the scale comes from traitCollection.displayScale (or the window scene's screen, or the layout environment's trait collection) and the available width from the view, the collection view, or a compositional layout environment's container, not from the screen",
       "max_score": 10
     },
     {
