@@ -361,8 +361,10 @@ keyboardToken = NotificationCenter.default.addObserver(
 ) { [weak self] message in
     guard let self else { return }
     let endFrame = view.convert(message.endFrame, from: message.screen.coordinateSpace)
+    // The keyboard can cover only part of the view — use the overlapping part
+    let overlap = view.bounds.intersection(endFrame)
     UIView.animate(withDuration: message.animationDuration, delay: 0, options: .flushUpdates) {
-        self.bottomConstraint.constant = self.view.bounds.maxY - endFrame.minY
+        self.bottomConstraint.constant = overlap.isEmpty ? 0 : self.view.bounds.maxY - overlap.minY
     }
 }
 ```
