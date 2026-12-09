@@ -145,7 +145,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 ### Modern APIs (iOS 18–26) — see `references/modern-uikit-apis.md`
 - Observation tracking: opt in with `UIObservationTrackingEnabled` on iOS 18+ (on by default in iOS 26); `@Observable` properties read in `layoutSubviews`, `viewWillLayoutSubviews`, or `configurationUpdateHandler` re-run that method when they change
 - Never write to an observed property inside a tracked method — it re-triggers the same method (update storm)
-- iOS 26+: put content and styling in `updateProperties()`, keep geometry in `layoutSubviews()`
+- iOS 26+: put content and styling in `updateProperties()`, keep geometry in `layoutSubviews()`. Override it and call `super`, but never call it directly — request an update with `setNeedsUpdateProperties()`
 - iOS 26+: `.flushUpdates` animation option replaces the manual `layoutIfNeeded()` steps
 - `UIScene` lifecycle: iOS 26 only logs a warning; it becomes required when building with the SDK of the release after iOS 26
 - Liquid Glass (iOS 26+): standard bars adopt it automatically; gate `UIGlassEffect` with `#available` and fall back to `UIBlurEffect`
@@ -179,7 +179,7 @@ One gate per domain (details in the matching Core Guideline above). Items before
 - [ ] **Interop** — `UIHostingController` retained + full containment; `updateUIView` guards update loops
 - [ ] **Keyboard** — content follows the keyboard correctly; undocked tracking uses `setConstraints(_:activeWhen…)`. *Optional:* `UIKeyboardLayoutGuide` instead of notifications (iOS 15+)
 - [ ] **Adaptive/A11y** — trait changes handled (`registerForTraitChanges` on iOS 17+, `traitCollectionDidChange` fallback below); Dynamic Type; CGColor re-resolved with `resolvedColor(with:)`; `accessibilityLabel`/`Traits` on custom views
-- [ ] **Modern APIs** — every API newer than the deployment target is behind `#available` with a fallback; no writes to observed properties inside tracked methods. *Optional:* `UIScene` lifecycle; `UIObservationTrackingEnabled`
+- [ ] **Modern APIs** — every API newer than the deployment target is behind `#available` with a fallback; no writes to observed properties inside tracked methods; no direct `updateProperties()` calls. *Optional:* `UIScene` lifecycle; `UIObservationTrackingEnabled`
 
 ## References
 - `references/view-controller-lifecycle.md` — Lifecycle ordering, viewIsAppearing, child VC containment

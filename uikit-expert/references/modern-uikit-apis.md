@@ -114,7 +114,7 @@ class BadgeView: UIView {
 }
 ```
 
-The full API surface includes `setNeedsUpdateProperties()` for manual invalidation and `updatePropertiesIfNeeded()` for forcing immediate evaluation.
+Override `updateProperties()` and call `super`, but **never call it directly** — like `layoutSubviews()`, UIKit calls it during the update pass. To request an update, call `setNeedsUpdateProperties()` (multiple requests may be coalesced into a single update); call `updatePropertiesIfNeeded()` only when you need pending updates applied immediately.
 
 ### Avoiding update storms
 
@@ -520,7 +520,7 @@ Third, the **API modernization table** above represents a decade of accumulated 
 - [ ] `UIObservationTrackingEnabled` added to Info.plist for iOS 18+ targets
 - [ ] `@Observable` properties read inside tracked methods (layoutSubviews, updateProperties) register dependencies automatically
 - [ ] No observed properties modified inside tracked methods (prevents update storms / infinite loops)
-- [ ] iOS 26: `updateProperties()` used for content/styling; `layoutSubviews()` reserved for geometry
+- [ ] iOS 26: `updateProperties()` used for content/styling; `layoutSubviews()` reserved for geometry; `updateProperties()` never called directly (use `setNeedsUpdateProperties()`)
 - [ ] iOS 26: `.flushUpdates` used for constraint and Observable-driven animation
 - [ ] UIScene lifecycle adopted: `UIApplicationSceneManifest` in Info.plist, window setup in SceneDelegate
 - [ ] Deep links handled per-scene via `scene(_:willConnectTo:options:)` or `scene(_:continue:)`
