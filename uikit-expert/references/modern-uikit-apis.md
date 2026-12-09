@@ -368,7 +368,8 @@ NotificationCenter.default.post(
 ### Observing with type safety
 
 ```swift
-let token = NotificationCenter.default.addObserver(
+// Store the token (for example, in a property): observation ends when it's released
+downloadToken = NotificationCenter.default.addObserver(
     of: DownloadManager.shared,
     for: DownloadDidFinish.self
 ) { message in

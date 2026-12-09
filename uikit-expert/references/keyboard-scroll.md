@@ -655,7 +655,7 @@ func stopObservingKeyboard() {
 }
 ```
 
-The same rules as the legacy path apply: keep the token, capture `self` weakly, and convert the frame before using it.
+Keep the token for as long as you need updates — unlike a legacy observer token, a released `ObservationToken` ends the observation, so the handler silently stops firing. As with the legacy path, capture `self` weakly and convert the frame before using it.
 
 ### ❌ Incorrect: old userInfo dictionary parsing (still works but now legacy)
 

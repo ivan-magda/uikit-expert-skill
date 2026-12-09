@@ -354,8 +354,9 @@ animator.startAnimation()
 
 ```swift
 // ✅ Keyboard animation with .flushUpdates (iOS 26+, typed keyboard message)
-// Keep the token and capture self weakly — a discarded token with a strong
-// `self` leaves the observer registered and the view controller alive.
+// Keep the token: observation ends when the token is released, so a discarded
+// token silently stops the handler. Capture self weakly so the stored closure
+// doesn't keep the view controller alive.
 keyboardToken = NotificationCenter.default.addObserver(
     of: UIScreen.self, for: .keyboardWillShow
 ) { [weak self] message in
