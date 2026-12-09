@@ -282,6 +282,8 @@ final class KeyboardAwareViewController: UIViewController {
         //    On iOS 16.1+, the notification object is the screen the keyboard appears on.
         guard let screen = (notification.object as? UIScreen) ?? view.window?.windowScene?.screen
         else { return }
+        // Ignore keyboards on another display (iPad with an external display)
+        guard screen == view.window?.windowScene?.screen else { return }
         let keyboardViewFrame = screen.coordinateSpace.convert(frameValue.cgRectValue, to: view)
         
         // 2. Use only the part of the keyboard that overlaps this view,
@@ -305,6 +307,9 @@ final class KeyboardAwareViewController: UIViewController {
               let duration = userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double,
               let curveRaw = userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt
         else { return }
+        // iOS 16.1+: ignore keyboards on another display
+        if let screen = notification.object as? UIScreen,
+           screen != view.window?.windowScene?.screen { return }
         
         let options = UIView.AnimationOptions(rawValue: curveRaw << 16)
         
@@ -618,7 +623,7 @@ WWDC 2025 (June 9, 2025) introduced iOS 26 with one major keyboard API improveme
 
 ### The new `NotificationCenter.MainActorMessage` API
 
-UIKit in iOS 26 represents each keyboard notification as a dedicated message type — for example `UIResponder.KeyboardWillShowMessage`, whose subject is the `UIScreen`. Properties like `animationDuration`, `endFrame`, and `screen` are available directly on the message. Observe it with `addObserver(of:for:using:)` and the `.keyboardWillShow` identifier.
+UIKit in iOS 26 represents each keyboard notification as a dedicated message type — for example `UIResponder.KeyboardWillShowMessage` or `UIResponder.KeyboardWillChangeFrameMessage`, whose subject is the `UIScreen`. Properties like `animationDuration`, `endFrame`, and `screen` are available directly on the message. Observe one with `addObserver(of:for:using:)` and its identifier. `.keyboardWillChangeFrame` also fires when the keyboard hides, so a single handler can both raise and restore the layout.
 
 ### ✅ Correct: iOS 26 strongly typed keyboard notifications
 
@@ -630,13 +635,15 @@ private var keyboardToken: NotificationCenter.ObservationToken?
 
 func startObservingKeyboard() {
     keyboardToken = NotificationCenter.default.addObserver(
-        of: UIScreen.self, for: .keyboardWillShow
+        of: UIScreen.self, for: .keyboardWillChangeFrame
     ) { [weak self] message in
-        guard let self else { return }
+        // Ignore keyboards on another display (iPad with an external display)
+        guard let self, message.screen == view.window?.windowScene?.screen else { return }
         let duration = message.animationDuration   // TimeInterval, no casting
 
         // endFrame is in screen coordinates — convert, intersect with the view,
-        // then subtract the safe area
+        // then subtract the safe area. When the keyboard hides, the end frame
+        // is offscreen, the intersection is empty, and the inset returns to 0.
         let frame = view.convert(message.endFrame, from: message.screen.coordinateSpace)
         let intersection = view.bounds.intersection(frame)
         let overlap = intersection.isEmpty
