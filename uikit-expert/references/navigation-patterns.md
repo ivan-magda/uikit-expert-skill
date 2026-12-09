@@ -494,6 +494,12 @@ extension ParentViewController: UIAdaptivePresentationControllerDelegate {
             pc.presentedViewController.dismiss(animated: true)
         })
         alert.addAction(UIAlertAction(title: "Keep Editing", style: .cancel))
+        // Anchor the sheet to the editor's Cancel button (sourceItem is iOS 16+):
+        // iPad requires a source, and in the iOS 26 design an unanchored
+        // action sheet on iPhone is centered instead of pointing at its trigger.
+        if let nav = pc.presentedViewController as? UINavigationController {
+            alert.popoverPresentationController?.sourceItem = nav.topViewController?.navigationItem.leftBarButtonItem
+        }
         pc.presentedViewController.present(alert, animated: true)
     }
 
@@ -680,6 +686,14 @@ Early iOS 27 betas had `navigationItem.barMinimizeBehavior` and `barMinimization
 - **Title alignment.** `UINavigationItem.titleAlignment` (iOS 27.2) overrides the system's title alignment (`.automatic`, `.leading`, `.center`); custom title views can read the resolved value from `traitCollection.navigationTitleAlignment`.
 - **Bar item priority.** `UIBarButtonItem.visibilityPriority` (iOS 27): items with a higher priority stay visible longer when the bar runs out of space.
 - **Sheet placement.** `UISheetPresentationController.preferredPlacement` (iOS 27) sets where a sheet appears; it's ignored when `sourceView` is set.
+
+### iPhone Duo and vertical bars (iOS 27.1)
+
+On iPhone Duo, an app built with the iOS 27.1 SDK extends to the screen edge, and its standard navigation and toolbar buttons lay out vertically under the status bar — without any new API calls. Check that every action stays reachable, and gate these iOS 27.1 APIs with `#available(iOS 27.1, *)`:
+
+- **`UIBarButtonItem.axisBehavior`** — `.automatic`, `.horizontalOnly`, or `.verticalPreferred`. A `.horizontalOnly` item isn't shown at all when no horizontal bar is present, so give essential actions another route or leave them `.automatic`.
+- **`UIViewController.preferredVerticalBarBehavior`** — override it to return `.disabled` when horizontal bars suit the screen's content better (default `.automatic`). Containers forward the choice with `childForPreferredVerticalBarBehavior`; call `setNeedsUpdateOfVerticalBarConfiguration()` after it changes.
+- **`UINavigationItem.verticalBarCompressionBehavior`** — `.automatic`, `.prefersBarItems`, or `.prefersTabBar`: which items compress first when the tab bar and bar items share the vertical bar.
 
 ### iOS 26.x details that are easy to miss
 
