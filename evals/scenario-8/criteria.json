@@ -29,7 +29,7 @@
     },
     {
       "name": "Modern trait-change handling",
-      "description": "Appearance changes reach the border-color update through registerForTraitChanges(_:handler:) or registerForTraitChanges(_:target:action:) — gated with #available(iOS 17, *) if the implementation supports a deployment target below iOS 17 — or through the layout/draw callback that recomputes the border color (see the previous criterion). Reading unrelated traits (e.g., size class) does not count",
+      "description": "Appearance changes reach the border-color update through registerForTraitChanges(_:handler:), registerForTraitChanges(_:target:action:), or registerForTraitChanges(_:action:) — gated with #available(iOS 17, *) if the implementation supports a deployment target below iOS 17 — or through the layout/draw callback that recomputes the border color (see the previous criterion). Reading unrelated traits (e.g., size class) does not count",
       "max_score": 12
     },
     {
