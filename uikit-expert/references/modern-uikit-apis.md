@@ -27,6 +27,7 @@ UIKit wraps these methods with observation tracking, organized by class:
 - **UIViewController**: `updateProperties()` (iOS 26+), `viewWillLayoutSubviews()`, `viewDidLayoutSubviews()`, `updateViewConstraints()`, `updateContentUnavailableConfiguration(using:)`
 - **UICollectionViewCell / UITableViewCell**: `updateConfiguration(using:)`, `configurationUpdateHandler`
 - **UIButton**: `updateConfiguration()`, `configurationUpdateHandler`
+- **UICollectionViewCompositionalLayout** (iOS 27+): the section provider closure
 - **UIPresentationController**: `containerViewWillLayoutSubviews()`, `containerViewDidLayoutSubviews()`
 
 ### How automatic tracking works in practice

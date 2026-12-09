@@ -62,7 +62,8 @@ NSLayoutConstraint.activate([                              // one batch = one so
 ```
 
 ### Collection Views & Data Sources — see `references/modern-collection-views.md`, `references/cell-configuration.md`, `references/list-performance.md`
-- Use `UICollectionViewDiffableDataSource` with stable identifiers (UUID/database ID, not full model structs)
+- Use `UICollectionViewDiffableDataSource` with stable identifiers (UUID/database ID, not full model structs); in Swift the identifier types must be `Hashable & Sendable`
+- iOS 27+: `@Observable` reads inside a compositional layout section provider re-run it when they change; below iOS 27, invalidate the layout yourself
 - Use `reconfigureItems` (iOS 15+) for content updates, `reloadItems` only when cell type changes; with observation tracking enabled (iOS 18+ opt-in, default on iOS 26), `@Observable` reads in `configurationUpdateHandler` refresh the cell without a snapshot
 - Use `applySnapshotUsingReloadData` for initial population (bypasses diffing)
 - Use `UICollectionViewCompositionalLayout` for any non-trivial layout

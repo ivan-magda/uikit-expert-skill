@@ -6,7 +6,7 @@ The UIKit Collection View stack underwent a radical modernization between iOS 13
 
 ## 1. Diffable data source identity: use the model ID, never the full struct
 
-The diffable data source algorithm tracks items across snapshots by **identity**—determined by `Hashable` and `Equatable` conformance. Apple's explicit recommendation (WWDC 2021 session 10252, official sample code) is to populate snapshots with **stable identifiers** (e.g., `UUID`, database primary key), not full model objects.
+The diffable data source algorithm tracks items across snapshots by **identity**—determined by `Hashable` and `Equatable` conformance. Apple's explicit recommendation (WWDC 2021 session 10252, official sample code) is to populate snapshots with **stable identifiers** (e.g., `UUID`, database primary key), not full model objects. In Swift, the current SDK also requires both identifier types to be `Sendable` — the class is declared with `SectionIdentifierType: Hashable & Sendable` and `ItemIdentifierType: Hashable & Sendable`. `UUID`, `String`, and `Int` are `Sendable`, and Swift infers `Sendable` for non-public structs and enums whose stored values are all `Sendable`; use value identifiers rather than adding `@unchecked Sendable` to model classes to satisfy the constraint.
 
 When a snapshot stores the full struct with synthesized `Hashable`, changing *any* property makes the diff engine interpret the update as a delete-then-insert of a new item. The collection view **loses selection state, running animations, and cell caches**.
 
@@ -183,7 +183,7 @@ Apple's documentation still says `apply` can be called from a background queue a
 
 ### The section provider pattern
 
-`UICollectionViewCompositionalLayout(sectionProvider:)` accepts a closure called for **each section** whenever layout is needed (including on rotation and trait changes). This is the recommended approach for multi-section layouts.
+`UICollectionViewCompositionalLayout(sectionProvider:)` accepts a closure called for **each section** whenever layout is needed (including on rotation and trait changes). This is the recommended approach for multi-section layouts. In iOS 27 and later, UIKit also tracks `@Observable` properties the provider reads: when one changes, the layout invalidates and the provider runs again. Below iOS 27, invalidate the layout yourself when a model the provider depends on changes.
 
 ```swift
 // ✅ Section-provider with environment-adaptive columns
@@ -213,7 +213,7 @@ func createLayout() -> UICollectionViewLayout {
 
 ### Do not cache sections by index
 
-UIKit re-invokes the section provider when the layout environment changes — rotation, window resize, size class, Dynamic Type. That is what makes the environment-adaptive sections above work. A cache keyed only by `sectionIndex` returns the section built for the previous container width or traits, so the layout goes stale after a rotation. Keep the provider cheap instead (build sections from small helper functions, avoid data lookups beyond the section identifier); if profiling ever justifies caching, the key must include every environment input the section depends on.
+UIKit re-invokes the section provider when the layout environment changes — rotation, window resize, size class, Dynamic Type. That is what makes the environment-adaptive sections above work. A cache keyed only by `sectionIndex` returns the section built for the previous container width or traits, so the layout goes stale after a rotation. Keep the provider cheap instead (build sections from small helper functions, avoid data lookups beyond the section identifier); if profiling ever justifies caching, the key must include every environment input the section depends on. A cache also hides model dependencies from iOS 27 observation tracking: read any `@Observable` values the section depends on inside the provider on every call, even on a cache hit, or UIKit can't re-run it when they change.
 
 ### Orthogonal scrolling and `visibleItemsInvalidationHandler`
 
