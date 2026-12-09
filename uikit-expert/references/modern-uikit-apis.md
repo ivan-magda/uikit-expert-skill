@@ -540,7 +540,7 @@ UIApplication.shared.open(url) { success in
 ## 8. Other iOS 27 behavior changes
 
 - **Menu images on iPadOS and macOS.** In iPadOS 27 and macOS 27, the menu bar and context menus don't show images set on menu elements by default. When an image carries meaning, set `preferredImageVisibility = .visible` on the `UIMenuElement` (iOS 27; also `.automatic` and `.hidden`). UIKit still shows images for common system items such as Settings, Share, and Print.
-- **Drag sessions without a gesture.** In iOS 27, Siri can load content from your drag interactions — for example, when someone invokes Apple Intelligence from a context menu, the system calls your `UIDragInteractionDelegate` methods. Because the drag session may start without a user gesture, don't animate or present modal UI in `dragInteraction(_:sessionWillBegin:)`; do it in `dragInteraction(_:sessionDidMove:)`.
+- **Drag sessions without a gesture.** In iOS 27, Siri can load content from your drag interactions — for example, when someone invokes Apple Intelligence from a context menu, the system calls your `UIDragInteractionDelegate` methods. Because the drag session may start without a user gesture, don't animate or present modal UI in `dragInteraction(_:sessionWillBegin:)`. Start it on the first `dragInteraction(_:sessionDidMove:)` call for the session instead — that callback repeats as the drag moves, so track whether you've already started it.
 
 ---
 
