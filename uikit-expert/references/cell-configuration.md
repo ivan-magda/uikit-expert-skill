@@ -422,6 +422,9 @@ class RatingContentView: UIView, UIContentView {
         mainStack.spacing = 12
         mainStack.translatesAutoresizingMaskIntoConstraints = false
         
+        // Declare the padding this view owns: on iOS 27.1+, a plain UIView's
+        // default layout margins are zero, so the guide alone adds no padding.
+        directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
         addSubview(mainStack)
         NSLayoutConstraint.activate([
             mainStack.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),

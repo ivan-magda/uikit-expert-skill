@@ -53,6 +53,8 @@ func collectionView(_ collectionView: UICollectionView,
 
 Starting with **iOS 15**, simply building with the SDK enables **automatic cell prefetching** — the system detects spare time between commits and pre-creates upcoming cells. This gave apps roughly **2× more time** to prepare each cell with zero code changes (WWDC 2021, session 10252).
 
+**iOS 27: when the system prefers less work.** `traitCollection.systemPrefersReducedResourceUsage` (or `UIApplication.shared.systemPrefersReducedResourceUsage` outside a trait environment) is `true` when the system wants apps to scale back resource-intensive work. When it's `true`, consider prefetching less, loading lower-resolution images, or pausing non-essential effects. Apple advises against starting expensive work in response to the value changing.
+
 ---
 
 ## 2. Swift Concurrency and the stable-ID task dictionary

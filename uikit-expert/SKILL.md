@@ -22,7 +22,7 @@ Pick the entry point:
 - **Improve** — For each issue, apply the modern replacement from the **Deprecated → Modern** table and the matching Core Guideline. Present performance work (downsampling, prefetching, constraint-churn fixes) as optional optimizations, never mandates.
 - **Implement new** — Build in this order, applying the relevant Core Guideline at each step:
   1. Design data flow — owned state, injected dependencies, model layer
-  2. Lifecycle — one-time setup in `viewDidLoad`, geometry in `viewIsAppearing`
+  2. Lifecycle — one-time setup in `viewDidLoad`, per-appearance geometry in `viewIsAppearing`, size-tracking layout in constraints or layout callbacks
   3. Auto Layout — batch activation, zero churn
   4. Collection views — DiffableDataSource + CompositionalLayout + CellRegistration
   5. Navigation — custom bar appearance in all 4 slots (on iOS 26+, prefer the system appearance), concurrent-transition guards
@@ -34,8 +34,8 @@ Pick the entry point:
 
 ### View Controller Lifecycle — see `references/view-controller-lifecycle.md`
 - Use `viewDidLoad` for one-time setup: subviews, constraints, delegates — NOT geometry
-- Use `viewIsAppearing` (back-deployed iOS 13+) for geometry-dependent work, trait-based layout, scroll-to-item
-- `viewDidLayoutSubviews` fires multiple times — use only for lightweight layer frame adjustments
+- Use `viewIsAppearing` (back-deployed iOS 13+) for per-appearance work that needs geometry or traits: scroll-to-item, initial offsets, the initial layout choice. It runs once per appearance, so geometry that must follow resizing while the screen stays visible (iPad windows; iOS 27 iPhone apps resized on iPad or in iPhone Mirroring) belongs in constraints or layout callbacks
+- `viewDidLayoutSubviews` fires multiple times — keep it lightweight and idempotent (layer frames, size-dependent values from `view.bounds`); never add subviews or constraints there
 - `viewWillAppear` is limited to transition coordinator animations and balanced notification registration
 - Always call `super` in lifecycle overrides — except a `loadView` override that builds the view hierarchy itself, which must not call `super`
 - Child VC containment: `addChild` → `addSubview` → `didMove(toParent:)` — in that exact order
@@ -137,6 +137,8 @@ dataSource.apply(snapshot, animatingDifferences: true)
 
 ### Adaptive Layout & Accessibility — see `references/adaptive-appearance.md`
 - Use `registerForTraitChanges` (iOS 17+) instead of deprecated `traitCollectionDidChange`; when the deployment target is below iOS 17, gate the registration with `#available` and keep `traitCollectionDidChange` as the fallback
+- Don't base layout on `userInterfaceIdiom` or interface orientation: in iOS 27, iPhone apps resize freely on iPad and in iPhone Mirroring while keeping the phone idiom. Use size classes and the view's own bounds; read scale from `traitCollection.displayScale` and the screen from `view.window?.windowScene?.screen`, not `UIScreen.main` (deprecated in iOS 26)
+- With the iOS 27 SDK, a presented view controller inherits traits through the presentation's view hierarchy, not directly from its `UIPresentationController` — re-test trait overrides in custom presentations
 - Dynamic Type: `UIFont.preferredFont(forTextStyle:)` + `adjustsFontForContentSizeCategory = true`
 - Dark mode: use semantic colors (`.label`, `.systemBackground`); re-resolve CGColor on trait changes with `resolvedColor(with: traitCollection).cgColor` — outside layout/draw callbacks and trait-change handlers the current trait collection is not guaranteed
 - VoiceOver: set `accessibilityLabel`, `accessibilityTraits`, `accessibilityHint` on custom views
@@ -162,6 +164,8 @@ dataSource.apply(snapshot, animatingDifferences: true)
 | `UICollectionViewFlowLayout` (complex) | `UICollectionViewCompositionalLayout` | iOS 13 |
 | Manual `layoutIfNeeded()` in animations | `.flushUpdates` option | iOS 26 |
 | Legacy app lifecycle | `UIScene` + `SceneDelegate` | iOS 13; required with the iOS 27 SDK |
+| `UIScreen.main` (deprecated in iOS 26) | `view.window?.windowScene?.screen`; `traitCollection.displayScale`; `view.bounds` for size | iOS 13 |
+| `UIScreen.displayLink(withTarget:selector:)` | `UIWindowScene.displayLink(target:selector:)` | iOS 27 |
 | `application(_:supportedInterfaceOrientationsFor:)` | `UIWindowSceneDelegate.supportedInterfaceOrientations(for:)` | iOS 27 |
 | `ObservableObject` + manual invalidation | `@Observable` + `UIObservationTrackingEnabled` | iOS 18 |
 
@@ -179,7 +183,7 @@ One gate per domain (details in the matching Core Guideline above). Items before
 - [ ] **Images** — cell load cancels in `prepareForReuse` + verifies identity. *Optional:* downsampled to display size; `NSCache` cost by decoded bytes
 - [ ] **Interop** — `UIHostingController` retained + full containment; `updateUIView` guards update loops
 - [ ] **Keyboard** — content follows the keyboard correctly; undocked tracking uses `setConstraints(_:activeWhen…)`. *Optional:* `UIKeyboardLayoutGuide` instead of notifications (iOS 15+)
-- [ ] **Adaptive/A11y** — trait changes handled (`registerForTraitChanges` on iOS 17+, `traitCollectionDidChange` fallback below); Dynamic Type; CGColor re-resolved with `resolvedColor(with:)`; `accessibilityLabel`/`Traits` on custom views
+- [ ] **Adaptive/A11y** — trait changes handled (`registerForTraitChanges` on iOS 17+, `traitCollectionDidChange` fallback below); no layout decisions from `userInterfaceIdiom`, interface orientation, or `UIScreen.main`; Dynamic Type; CGColor re-resolved with `resolvedColor(with:)`; `accessibilityLabel`/`Traits` on custom views
 - [ ] **Modern APIs** — every API newer than the deployment target is behind `#available` with a fallback; no writes to observed properties inside tracked methods; no direct `updateProperties()` calls; an app built with the iOS 27 SDK adopts the `UIScene` lifecycle and declares a launch screen. *Optional:* `UIScene` lifecycle on earlier SDKs; `UIObservationTrackingEnabled`
 
 ## References

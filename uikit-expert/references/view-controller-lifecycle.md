@@ -101,6 +101,8 @@ override func viewIsAppearing(_ animated: Bool) {
 
     // Safe area insets are real values: e.g. (top: 59, left: 0, bottom: 34, right: 0)
     let usableHeight = view.bounds.height - view.safeAreaInsets.top - view.safeAreaInsets.bottom
+    // One-shot: runs once per appearance. If the header must follow later
+    // window resizing, express it as a constraint or set it in viewDidLayoutSubviews.
     headerView.frame.size.height = usableHeight * 0.3
 
     // Trait collections are current — reflects iPad Split View state
@@ -223,7 +225,7 @@ override func viewWillAppear(_ animated: Bool) {
 
 ### viewIsAppearing — the default per-appearance callback
 
-Use for all UI updates that need traits or geometry. Called once per appearance.
+Use for UI updates that need traits or geometry once per appearance — scrolling to an item, setting an initial offset, choosing a layout for the current size class. Because it runs once per appearance, it doesn't see later size changes while the screen stays visible: iPad window resizing, rotation, and, on iOS 27, iPhone apps resized on iPad or in iPhone Mirroring. Anything that must follow those changes belongs in constraints or in a layout callback.
 
 ### viewWillLayoutSubviews / viewDidLayoutSubviews — ongoing layout adjustments
 
@@ -237,6 +239,8 @@ override func viewDidLayoutSubviews() {
     ).cgPath
 }
 ```
+
+This is also the place for size-dependent values that must track resizing. Apple's WWDC26 "Modernize your UIKit app" sample reads the available space here, from `view.bounds.size` rather than the screen. Keep the work cheap and idempotent: the method runs on every layout pass.
 
 ```swift
 // ❌ INCORRECT — one-time setup in a method called dozens of times
@@ -563,7 +567,7 @@ Every view controller should ship with a `deinit` print during development. Comb
 ## Summary Checklist
 
 - [ ] `viewDidLoad` contains only one-time, geometry-independent setup (subviews, constraints, delegates)
-- [ ] Geometry-dependent work (layer frames, scroll-to-item, trait-based layout) is in `viewIsAppearing`, not `viewWillAppear` or `viewDidLoad`
+- [ ] One-shot geometry work per appearance (scroll-to-item, initial offsets, initial layout choice) is in `viewIsAppearing`, not `viewWillAppear` or `viewDidLoad`; sizes that must follow later resizing come from constraints or layout callbacks
 - [ ] `viewWillAppear` is used only for transition coordinator animations or balanced notification registration
 - [ ] `viewDidLayoutSubviews` does NOT add subviews, activate constraints, or call `setNeedsLayout()`
 - [ ] Every lifecycle override calls `super` (forgetting `super.viewWillAppear(animated)` silently breaks UIKit state)
