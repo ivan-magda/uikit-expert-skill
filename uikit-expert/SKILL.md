@@ -168,6 +168,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 | Legacy app lifecycle | `UIScene` + `SceneDelegate` | iOS 13; required with the iOS 27 SDK |
 | `UIScreen.main` (deprecated in iOS 26) | `view.window?.windowScene?.screen`; `traitCollection.displayScale`; `view.bounds` for size | iOS 13 |
 | `UIScreen.displayLink(withTarget:selector:)` | `UIWindowScene.displayLink(target:selector:)` | iOS 27 |
+| `canOpenURL(_:)` before `open(_:)` (deprecated in iOS 27) | `open(_:options:completionHandler:)` and handle failure | iOS 10 |
 | `application(_:supportedInterfaceOrientationsFor:)` | `UIWindowSceneDelegate.supportedInterfaceOrientations(for:)` | iOS 27 |
 | `ObservableObject` + manual invalidation | `@Observable` + `UIObservationTrackingEnabled` | iOS 18 |
 

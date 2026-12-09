@@ -517,6 +517,29 @@ let layout = UICollectionViewCompositionalLayout.list(using: config)
 
 CompositionalLayout supports per-section layouts via `sectionProvider`, orthogonal scrolling with `section.orthogonalScrollingBehavior = .continuous`, and declarative sizing with `.fractionalWidth`, `.absolute`, and `.estimated` dimensions — all without subclassing or delegate methods.
 
+### canOpenURL → open and handle failure (iOS 27)
+
+`UIApplication.canOpenURL(_:)` is deprecated in iOS 27. Attempt to open the URL and handle the failure instead of validating it first; universal links remove the need for the check entirely. Apps built with the iOS 27 SDK can also declare at most 25 entries in `LSApplicationQueriesSchemes` (down from 50).
+
+```swift
+// ❌ Deprecated in iOS 27
+if UIApplication.shared.canOpenURL(url) {
+    UIApplication.shared.open(url)
+}
+
+// ✅ Attempt to open, handle failure (iOS 10+)
+UIApplication.shared.open(url) { success in
+    if !success { showFallback(for: url) }
+}
+```
+
+---
+
+## 8. Other iOS 27 behavior changes
+
+- **Menu images on iPadOS and macOS.** In iPadOS 27 and macOS 27, the menu bar and context menus don't show images set on menu elements by default. When an image carries meaning, set `preferredImageVisibility = .visible` on the `UIMenuElement` (iOS 27; also `.automatic` and `.hidden`). UIKit still shows images for common system items such as Settings, Share, and Print.
+- **Drag sessions without a gesture.** In iOS 27, Siri can load content from your drag interactions — for example, when someone invokes Apple Intelligence from a context menu, the system calls your `UIDragInteractionDelegate` methods. Because the drag session may start without a user gesture, don't animate or present modal UI in `dragInteraction(_:sessionWillBegin:)`; do it in `dragInteraction(_:sessionDidMove:)`.
+
 ---
 
 ## Conclusion
@@ -539,6 +562,8 @@ Third, the **API modernization table** above represents a decade of accumulated 
 - [ ] iOS 26: `.flushUpdates` used for constraint and Observable-driven animation
 - [ ] UIScene lifecycle adopted: `UIApplicationSceneManifest` in Info.plist, window setup in SceneDelegate (required with the iOS 27 SDK)
 - [ ] iOS 27 SDK: a launch screen key in Info.plist; non-interactive external display content registered with `registerSceneAccessory(_:)`
+- [ ] No `canOpenURL(_:)` check before `open(_:)` — open and handle failure; at most 25 `LSApplicationQueriesSchemes` entries with the iOS 27 SDK
+- [ ] Drag delegates don't animate or present UI in `sessionWillBegin` (iOS 27 drag sessions can start without a gesture); meaningful menu images set `preferredImageVisibility = .visible`
 - [ ] Deep links handled per-scene via `scene(_:willConnectTo:options:)` or `scene(_:continue:)`
 - [ ] Liquid Glass: `UIGlassEffect` with `UIVisualEffectView`, gated behind `#available(iOS 26, *)`
 - [ ] iOS 26 floating tab bar: custom `UITabBarAppearance` removed behind `#available` check
