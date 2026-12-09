@@ -4,7 +4,7 @@
   "checklist": [
     {
       "name": "Scene life cycle adopted",
-      "description": "A UIWindowSceneDelegate creates the window with UIWindow(windowScene:) in scene(_:willConnectTo:options:), and the scene is configured through UIApplicationSceneManifest in Info.plist or application(_:configurationForConnecting:options:). The app delegate no longer creates the window or uses UIWindow(frame:)",
+      "description": "A UIWindowSceneDelegate creates the window with UIWindow(windowScene:) in scene(_:willConnectTo:options:), sets the gallery inside its UINavigationController as the root view controller, and makes the window visible; the scene is configured through UIApplicationSceneManifest in Info.plist or application(_:configurationForConnecting:options:). The app delegate no longer creates the window or uses UIWindow(frame:)",
       "max_score": 15
     },
     {
