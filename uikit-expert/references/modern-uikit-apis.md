@@ -186,9 +186,9 @@ For full constraint animation patterns and the `.flushUpdates` API (including `U
 
 ### The enforcement timeline
 
-Apple has been tightening the screws on scene lifecycle adoption across three releases. In **iOS 18.4**, UIKit began logging a warning: "This process does not adopt UIScene lifecycle." In **iOS 26**, that warning escalates but the app still launches. In **iOS 27** (building with the iOS 27 SDK), **apps that haven't adopted the scene lifecycle will crash on launch** with an assert before any AppDelegate methods fire.
+Apple has been tightening the screws on scene lifecycle adoption across three releases. In **iOS 18.4**, UIKit began logging a warning: "This process does not adopt UIScene lifecycle." In **iOS 26**, that warning escalates but the app still launches. **Beginning in iOS 27** (and iPadOS, Mac Catalyst, tvOS, and visionOS 27), **apps built with the latest SDK must adopt the scene-based life cycle or they fail to launch** (Apple's "Transitioning to the UIKit scene-based life cycle" and the iOS 27 release notes).
 
-The enforcement is tied to the SDK you build with, not the OS version the app runs on. Existing binaries compiled with older SDKs continue to work. Only adoption of the scene **lifecycle** is required — supporting multiple scenes is optional.
+The enforcement is tied to the SDK you build with, not only the OS version the app runs on: binaries built with the iOS 26 SDK keep launching on iOS 27. Once you build with Xcode 27, the requirement applies. Only adoption of the scene **lifecycle** is required — supporting multiple scenes is optional.
 
 ### Info.plist configuration
 
@@ -255,6 +255,20 @@ The AppDelegate retains `application(_:didFinishLaunchingWithOptions:)` for non-
 ### TN3187 migration steps
 
 Apple Technical Note TN3187 (published May 2025, revised June 2025) outlines the migration process: determine if migration is needed (missing `UIApplicationSceneManifest` or unimplemented `configurationForConnecting`), choose static (Info.plist) or dynamic (AppDelegate callback) configuration, create a `SceneDelegate` class, migrate lifecycle methods, and test in Split View and Stage Manager on iPad.
+
+### Other iOS 27 SDK changes around scenes
+
+- **Launch screen.** Apps built with the iOS 27 SDK must declare one of `UILaunchStoryboardName`, `UILaunchStoryboards`, `UILaunchScreen`, or `UILaunchScreens` in Info.plist. The App Store rejects apps without one (TN3208).
+- **Non-interactive external displays.** With the iOS 27 SDK, the system no longer offers `windowExternalDisplayNonInteractive` scenes automatically. Register a scene accessory from the view controller that owns the content, and keep the returned registration; on earlier systems keep the scene-role configuration:
+
+  ```swift
+  if #available(iOS 27, *) {
+      let config = UISceneConfiguration(name: "External", sessionRole: .windowExternalDisplayNonInteractive)
+      externalDisplayRegistration = registerSceneAccessory(.externalNonInteractive(sceneConfiguration: config))
+  }
+  ```
+- **State restoration.** `UIScene.extendStateRestoration()` and `completeStateRestoration()` (iOS 15+) also cover background → foreground transitions in apps built with the iOS 27 SDK. Pair every `extend` with a `complete`.
+- **Orientation.** `application(_:supportedInterfaceOrientationsFor:)` is deprecated in iOS 27. Implement `UIWindowSceneDelegate.supportedInterfaceOrientations(for:)` (iOS 27+) to set a scene's orientations. In resizable environments the system treats them as a preference — see `references/adaptive-appearance.md`.
 
 ---
 
@@ -510,7 +524,7 @@ The iOS 18–26 era marks UIKit's transition from an imperative framework to a *
 
 First, **automatic observation tracking** (available today on iOS 18 with a single plist key) eliminates manual invalidation patterns that have plagued UIKit development for over a decade. The new `updateProperties()` phase in iOS 26 makes the separation of content updates from layout geometry both natural and enforced by the framework.
 
-Second, the **mandatory scene lifecycle** in iOS 27 SDK builds means migration is no longer optional. Apps that haven't adopted `UISceneDelegate` by the iOS 27 timeframe will crash on launch. TN3187 provides a clear migration path, but the work should start now.
+Second, the **mandatory scene lifecycle** in iOS 27 SDK builds means migration is no longer optional. Apps built with the iOS 27 SDK fail to launch without a `UISceneDelegate`. TN3187 provides a clear migration path.
 
 Third, the **API modernization table** above represents a decade of accumulated improvements. Apps still using `textLabel`, string-based cell registration, or `FlowLayout` are leaving significant performance and maintainability gains on the table. The modern APIs aren't just newer — they're fundamentally better abstractions that produce less code, fewer bugs, and faster cells.
 ---
@@ -522,7 +536,8 @@ Third, the **API modernization table** above represents a decade of accumulated 
 - [ ] No observed properties modified inside tracked methods (prevents update storms / infinite loops)
 - [ ] iOS 26: `updateProperties()` used for content/styling; `layoutSubviews()` reserved for geometry; `updateProperties()` never called directly (use `setNeedsUpdateProperties()`)
 - [ ] iOS 26: `.flushUpdates` used for constraint and Observable-driven animation
-- [ ] UIScene lifecycle adopted: `UIApplicationSceneManifest` in Info.plist, window setup in SceneDelegate
+- [ ] UIScene lifecycle adopted: `UIApplicationSceneManifest` in Info.plist, window setup in SceneDelegate (required with the iOS 27 SDK)
+- [ ] iOS 27 SDK: a launch screen key in Info.plist; non-interactive external display content registered with `registerSceneAccessory(_:)`
 - [ ] Deep links handled per-scene via `scene(_:willConnectTo:options:)` or `scene(_:continue:)`
 - [ ] Liquid Glass: `UIGlassEffect` with `UIVisualEffectView`, gated behind `#available(iOS 26, *)`
 - [ ] iOS 26 floating tab bar: custom `UITabBarAppearance` removed behind `#available` check

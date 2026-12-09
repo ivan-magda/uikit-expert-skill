@@ -14,7 +14,7 @@ Reference files include step-by-step tool walkthroughs (Instruments, Memory Grap
 
 All three modes draw on the same **Core Guidelines** below; each topic links to its reference file there.
 
-**Before any mode, check the project's deployment target** (`IPHONEOS_DEPLOYMENT_TARGET`, or `platforms` in `Package.swift`). Each guideline notes its minimum iOS version: use the API directly when the target is at or above it, otherwise gate it with `#available` and keep the older API as the fallback.
+**Before any mode, check the project's deployment target** (`IPHONEOS_DEPLOYMENT_TARGET`, or `platforms` in `Package.swift`). Each guideline notes its minimum iOS version: use the API directly when the target is at or above it, otherwise gate it with `#available` and keep the older API as the fallback. Also note which SDK the app builds with: some behavior changes apply to every app built with a newer SDK, whatever its deployment target, and `#available` can't opt out of them — for example, an app built with the iOS 27 SDK fails to launch without the `UIScene` life cycle.
 
 Pick the entry point:
 
@@ -147,7 +147,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 - Never write to an observed property inside a tracked method — it re-triggers the same method (update storm)
 - iOS 26+: put content and styling in `updateProperties()`, keep geometry in `layoutSubviews()`. Override it and call `super`, but never call it directly — request an update with `setNeedsUpdateProperties()`
 - iOS 26+: `.flushUpdates` animation option replaces the manual `layoutIfNeeded()` steps
-- `UIScene` lifecycle: iOS 26 only logs a warning; it becomes required when building with the SDK of the release after iOS 26
+- `UIScene` lifecycle: required for apps built with the iOS 27 SDK — without it the app fails to launch on iOS 27 (apps built with the iOS 26 SDK only log a warning). Adopting scenes doesn't require multiple windows. The iOS 27 SDK also requires a launch screen key in Info.plist, or the App Store rejects the upload
 - Liquid Glass (iOS 26+): standard bars adopt it automatically; gate `UIGlassEffect` with `#available` and fall back to `UIBlurEffect`
 
 ## Quick Reference — Deprecated → Modern APIs
@@ -161,7 +161,8 @@ dataSource.apply(snapshot, animatingDifferences: true)
 | `barTintColor` / `isTranslucent` | `UINavigationBarAppearance` (4 slots) | iOS 13 |
 | `UICollectionViewFlowLayout` (complex) | `UICollectionViewCompositionalLayout` | iOS 13 |
 | Manual `layoutIfNeeded()` in animations | `.flushUpdates` option | iOS 26 |
-| Legacy app lifecycle | `UIScene` + `SceneDelegate` | iOS 13; required with the SDK after iOS 26 |
+| Legacy app lifecycle | `UIScene` + `SceneDelegate` | iOS 13; required with the iOS 27 SDK |
+| `application(_:supportedInterfaceOrientationsFor:)` | `UIWindowSceneDelegate.supportedInterfaceOrientations(for:)` | iOS 27 |
 | `ObservableObject` + manual invalidation | `@Observable` + `UIObservationTrackingEnabled` | iOS 18 |
 
 ## Review Checklist
@@ -179,7 +180,7 @@ One gate per domain (details in the matching Core Guideline above). Items before
 - [ ] **Interop** — `UIHostingController` retained + full containment; `updateUIView` guards update loops
 - [ ] **Keyboard** — content follows the keyboard correctly; undocked tracking uses `setConstraints(_:activeWhen…)`. *Optional:* `UIKeyboardLayoutGuide` instead of notifications (iOS 15+)
 - [ ] **Adaptive/A11y** — trait changes handled (`registerForTraitChanges` on iOS 17+, `traitCollectionDidChange` fallback below); Dynamic Type; CGColor re-resolved with `resolvedColor(with:)`; `accessibilityLabel`/`Traits` on custom views
-- [ ] **Modern APIs** — every API newer than the deployment target is behind `#available` with a fallback; no writes to observed properties inside tracked methods; no direct `updateProperties()` calls. *Optional:* `UIScene` lifecycle; `UIObservationTrackingEnabled`
+- [ ] **Modern APIs** — every API newer than the deployment target is behind `#available` with a fallback; no writes to observed properties inside tracked methods; no direct `updateProperties()` calls; an app built with the iOS 27 SDK adopts the `UIScene` lifecycle and declares a launch screen. *Optional:* `UIScene` lifecycle on earlier SDKs; `UIObservationTrackingEnabled`
 
 ## References
 - `references/view-controller-lifecycle.md` — Lifecycle ordering, viewIsAppearing, child VC containment
