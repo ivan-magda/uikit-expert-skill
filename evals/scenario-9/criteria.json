@@ -39,12 +39,12 @@
     },
     {
       "name": "Release-SDK navigation bar minimization API",
-      "description": "Bar minimization uses navigationItem.navigationBarMinimization (e.g., .minimizationBehavior), not the early barMinimizationBehavior / barMinimizeBehavior names from the WWDC26 sample and early betas. Removing the customization and keeping the system default also passes",
+      "description": "Bar minimization uses navigationItem.navigationBarMinimization (e.g., .minimizationBehavior) with a valid release value (.automatic, .never, .onScrollDown, or .onScrollUp; the starter's .always doesn't exist), not the early barMinimizationBehavior / barMinimizeBehavior names from the WWDC26 sample and early betas. Removing the customization and keeping the system default also passes",
       "max_score": 10
     },
     {
-      "name": "iOS 27 APIs gated for the iOS 17 target",
-      "description": "Every API that requires iOS 27 or later (such as navigationBarMinimization) is behind #available(iOS 27, *) or @available, with earlier systems keeping their default behavior",
+      "name": "Newer APIs gated for the iOS 17 target",
+      "description": "Every API newer than the iOS 17 deployment target is behind #available or @available for its actual minimum version — for example navigationBarMinimization (iOS 27) or windowScene.effectiveGeometry.coordinateSpace (iOS 26) — with earlier systems keeping a working path",
       "max_score": 8
     },
     {
