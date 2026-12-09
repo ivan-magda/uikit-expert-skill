@@ -1,5 +1,5 @@
 {
-  "context": "Tests whether the agent correctly places UIViewController lifecycle work in the right methods (viewIsAppearing for geometry-dependent scroll, viewDidLoad for setup), follows constraint best practices (activate[], no remove/recreate, identifiers, priority ≤999), and animates layout changes correctly (constant update + layoutIfNeeded on superview, or the .flushUpdates option on iOS 26+).",
+  "context": "Tests whether the agent correctly places UIViewController lifecycle work in the right methods (viewIsAppearing for geometry-dependent scroll, viewDidLoad for setup), follows constraint best practices (activate[], no remove/recreate, identifiers, priority ≤999), and animates layout changes correctly (constraint update + layoutIfNeeded on superview, or the .flushUpdates option on iOS 26+).",
   "type": "weighted_checklist",
   "checklist": [
     {
@@ -29,12 +29,12 @@
     },
     {
       "name": "Header constraint stored and reused",
-      "description": "The collapsible header height (or equivalent) constraint is stored as a property and its .constant is modified to toggle states — the constraint is NOT removed and recreated",
+      "description": "The collapsible header height (or equivalent) constraints are created once and stored as properties, and states are toggled by modifying .constant or toggling isActive on the stored constraints — constraints are NOT removed and recreated",
       "max_score": 12
     },
     {
       "name": "Constraint animation flushes layout correctly",
-      "description": "The expand/collapse animation changes the stored constraint's constant and animates it either by calling layoutIfNeeded() on the superview (or view) inside a UIView.animate block, or with the .flushUpdates animation option (iOS 26+, behind #available when the deployment target is lower) — NOT by deactivating/reactivating constraints inside the animation block",
+      "description": "The expand/collapse layout change is animated: either layoutIfNeeded() is called on the superview (or view) inside a UIView.animate block after the constraint change, or the constraint change is made inside an animation that flushes updates (the .flushUpdates option or UIViewPropertyAnimator.flushUpdates on iOS 26+, behind #available when the deployment target is lower)",
       "max_score": 10
     },
     {
