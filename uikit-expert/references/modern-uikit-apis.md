@@ -264,7 +264,9 @@ Apple Technical Note TN3187 (published May 2025, revised June 2025) outlines the
 
   ```swift
   if #available(iOS 27, *) {
-      let config = UISceneConfiguration(name: "External", sessionRole: .windowExternalDisplayNonInteractive)
+      // Describe the scene, including the delegate that attaches its window
+      let config = UISceneConfiguration()
+      config.delegateClass = ExternalDisplaySceneDelegate.self
       externalDisplayRegistration = registerSceneAccessory(.externalNonInteractive(sceneConfiguration: config))
   }
   ```
@@ -529,7 +531,7 @@ if UIApplication.shared.canOpenURL(url) {
 
 // ✅ Attempt to open, handle failure (iOS 10+)
 UIApplication.shared.open(url) { success in
-    if !success { showFallback(for: url) }
+    if !success { self.showFallback(for: url) }
 }
 ```
 
