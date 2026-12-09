@@ -210,7 +210,13 @@ iOS 13 introduced `UINavigationBarAppearance` with four slots resolved on two ax
 | **Standard height** | `scrollEdgeAppearance` | `standardAppearance` |
 | **Compact height** | `compactScrollEdgeAppearance` (iOS 15+) | `compactAppearance` |
 
-When a slot is `nil`, UIKit falls back: `scrollEdgeAppearance → standardAppearance` with a **transparent background**; `compactAppearance → standardAppearance`; `compactScrollEdgeAppearance → compactAppearance` with transparent background. Critically, **views without a scroll view always use `scrollEdgeAppearance`** because they are perpetually "at the edge."
+When a slot is `nil`, UIKit falls back to the next most relevant appearance, checking the top `navigationItem` before the bar at each step (fallback order documented in `UINavigationBar.h`):
+
+- **At scroll edge:** `scrollEdgeAppearance → standardAppearance`. If the bar's own `scrollEdgeAppearance` is `nil`, the bar uses `standardAppearance` with a **transparent background**.
+- **Compact height:** `compactAppearance → standardAppearance`.
+- **Compact height at scroll edge:** `compactScrollEdgeAppearance → scrollEdgeAppearance → compactAppearance → standardAppearance` — the regular scroll-edge appearance wins over the compact one.
+
+Critically, **views without a scroll view always use `scrollEdgeAppearance`** because they are perpetually "at the edge."
 
 **When this applies.** The four-slot recipe is for apps that customize bar appearance — iOS 15–18 targets, or a deliberate brand style on any version. Starting in iOS 26, Apple recommends reducing custom backgrounds and letting the system determine the navigation bar background (TN3106; see Section 7). Don't add a custom appearance on iOS 26+ just to fill all four slots.
 
@@ -654,7 +660,7 @@ For iOS 26, the most critical adaptation is handling the new `interactiveContent
 
 - [ ] Custom bar appearance configures all 4 `UINavigationBarAppearance` slots (standard, scrollEdge, compact, compactScrollEdge); on iOS 26+, the system appearance is preferred
 - [ ] Appearance set on `navigationItem` (per-VC, in `viewDidLoad`) — not on `navigationBar` in `viewWillAppear`
-- [ ] With a custom appearance, `scrollEdgeAppearance` explicitly set — not left `nil` (causes transparent bar on iOS 15+)
+- [ ] With a custom appearance, the bar's `scrollEdgeAppearance` explicitly set — a `nil` bar slot makes the bar transparent at the scroll edge on iOS 15+ (a `nil` item slot intentionally inherits the bar's)
 - [ ] Concurrent transition guard: check `transitionCoordinator` before push/pop, chain via completion
 - [ ] `setViewControllers(_:animated:)` used for deep links — not sequential push calls
 - [ ] `prefersLargeTitles` set once on the bar; `largeTitleDisplayMode` set per VC in `viewDidLoad`
