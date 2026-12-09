@@ -1,5 +1,5 @@
 {
-  "context": "Tests whether the agent correctly places UIViewController lifecycle work in the right methods (viewIsAppearing for geometry-dependent scroll, viewDidLoad for setup), follows constraint best practices (activate[], no remove/recreate, identifiers, priority ≤999), and animates layout changes correctly (constant update + layoutIfNeeded on superview).",
+  "context": "Tests whether the agent correctly places UIViewController lifecycle work in the right methods (viewIsAppearing for geometry-dependent scroll, viewDidLoad for setup), follows constraint best practices (activate[], no remove/recreate, identifiers, priority ≤999), and animates layout changes correctly (constraint update + layoutIfNeeded on superview, or the .flushUpdates option on iOS 26+).",
   "type": "weighted_checklist",
   "checklist": [
     {
@@ -24,17 +24,17 @@
     },
     {
       "name": "NSLayoutConstraint.activate used",
-      "description": "Constraints are activated using NSLayoutConstraint.activate([...]) — NOT via individual constraint.isActive = true calls",
+      "description": "Initial constraints are activated using NSLayoutConstraint.activate([...]) — NOT via individual constraint.isActive = true calls during setup (toggling isActive on stored constraints later is fine)",
       "max_score": 8
     },
     {
       "name": "Header constraint stored and reused",
-      "description": "The collapsible header height (or equivalent) constraint is stored as a property and its .constant is modified to toggle states — the constraint is NOT removed and recreated",
+      "description": "The collapsible header height (or equivalent) constraints are created once and stored as properties, and states are toggled by modifying .constant or toggling isActive on the stored constraints — constraints are NOT removed and recreated",
       "max_score": 12
     },
     {
-      "name": "Animation uses layoutIfNeeded on superview",
-      "description": "The expand/collapse animation calls layoutIfNeeded() inside a UIView.animate block on the superview (or view) — NOT by deactivating/reactivating constraints inside the animation block",
+      "name": "Constraint animation flushes layout correctly",
+      "description": "The expand/collapse layout change is animated: either layoutIfNeeded() is called on the superview (or view) inside the animation block (UIView.animate or a UIViewPropertyAnimator animation) after the constraint change, or the constraint change is made inside an animation that flushes updates (the .flushUpdates option or UIViewPropertyAnimator.flushUpdates on iOS 26+, behind #available when the deployment target is lower)",
       "max_score": 10
     },
     {

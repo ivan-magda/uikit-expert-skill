@@ -114,7 +114,7 @@ class BadgeView: UIView {
 }
 ```
 
-The full API surface includes `setNeedsUpdateProperties()` for manual invalidation and `updatePropertiesIfNeeded()` for forcing immediate evaluation.
+Override `updateProperties()` and call `super`, but **never call it directly** — like `layoutSubviews()`, UIKit calls it during the update pass. To request an update, call `setNeedsUpdateProperties()` (multiple requests may be coalesced into a single update); call `updatePropertiesIfNeeded()` only when you need pending updates applied immediately.
 
 ### Avoiding update storms
 
@@ -368,7 +368,8 @@ NotificationCenter.default.post(
 ### Observing with type safety
 
 ```swift
-let token = NotificationCenter.default.addObserver(
+// Store the token (for example, in a property): observation ends when it's released
+downloadToken = NotificationCenter.default.addObserver(
     of: DownloadManager.shared,
     for: DownloadDidFinish.self
 ) { message in
@@ -377,7 +378,7 @@ let token = NotificationCenter.default.addObserver(
 }
 ```
 
-`MainActorMessage` guarantees main-thread execution; `AsyncMessage` is `Sendable` for cross-concurrency use. Both protocols bridge with legacy `Notification` by implementing `makeMessage(_:)` and `makeNotification(_:object:)`, so old-style posts are received by new-style observers and vice versa. Apple already ships typed messages for system notifications — for example, `UIResponder.KeyboardWillShowMessage`, observed with `addObserver(of: UIScreen.self, for: .keyboardWillShow)`, replaces `UIResponder.keyboardWillShowNotification`.
+`MainActorMessage` guarantees main-thread execution; `AsyncMessage` is `Sendable` for cross-concurrency use. Both protocols can bridge an existing `Notification`: set the message's `static var name` to that notification's name and implement `makeMessage(_:) -> Self?` and `makeNotification(_:) -> Notification`. Old-style posts then reach new-style observers and vice versa — without a matching `name`, the typed observer never sees the existing posts. Apple already ships typed messages for system notifications — for example, `UIResponder.KeyboardWillShowMessage`, observed with `addObserver(of: UIScreen.self, for: .keyboardWillShow)`, replaces `UIResponder.keyboardWillShowNotification`.
 
 ---
 
@@ -519,7 +520,7 @@ Third, the **API modernization table** above represents a decade of accumulated 
 - [ ] `UIObservationTrackingEnabled` added to Info.plist for iOS 18+ targets
 - [ ] `@Observable` properties read inside tracked methods (layoutSubviews, updateProperties) register dependencies automatically
 - [ ] No observed properties modified inside tracked methods (prevents update storms / infinite loops)
-- [ ] iOS 26: `updateProperties()` used for content/styling; `layoutSubviews()` reserved for geometry
+- [ ] iOS 26: `updateProperties()` used for content/styling; `layoutSubviews()` reserved for geometry; `updateProperties()` never called directly (use `setNeedsUpdateProperties()`)
 - [ ] iOS 26: `.flushUpdates` used for constraint and Observable-driven animation
 - [ ] UIScene lifecycle adopted: `UIApplicationSceneManifest` in Info.plist, window setup in SceneDelegate
 - [ ] Deep links handled per-scene via `scene(_:willConnectTo:options:)` or `scene(_:continue:)`

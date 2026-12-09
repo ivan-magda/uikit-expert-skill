@@ -1,5 +1,5 @@
 {
-  "context": "Tests an ArticleCardView UIView subclass for correct Dynamic Type support, dark mode semantic colors, trait change registration using the modern iOS 17+ API, VoiceOver accessibility properties, and a retain-cycle-free CADisplayLink shimmer animation via the weak proxy pattern.",
+  "context": "Tests an ArticleCardView UIView subclass for correct Dynamic Type support, dark mode semantic colors, trait change handling (registerForTraitChanges on iOS 17+, or automatic trait tracking), VoiceOver accessibility properties, and a retain-cycle-free CADisplayLink shimmer animation via the weak proxy pattern.",
   "type": "weighted_checklist",
   "checklist": [
     {
@@ -24,12 +24,12 @@
     },
     {
       "name": "CGColor re-resolved on trait change",
-      "description": "Any CALayer border color (CGColor) is re-resolved inside a trait-change handler — not only set once at initialization",
+      "description": "The CALayer border color (CGColor) is recomputed for the current appearance when it changes — not only set once at initialization. Accept a trait-change handler that resolves the color (e.g., resolvedColor(with: traitCollection).cgColor), or layoutSubviews(), draw(_:), or updateProperties() (iOS 26+), where UIKit sets the current trait collection so a bare .cgColor resolves correctly",
       "max_score": 12
     },
     {
-      "name": "registerForTraitChanges used",
-      "description": "Trait changes are registered via registerForTraitChanges(_:handler:) or registerForTraitChanges(_:target:action:). If the implementation supports a deployment target below iOS 17, the registration is gated with #available(iOS 17, *)",
+      "name": "Modern trait-change handling",
+      "description": "Appearance changes reach the border-color update through registerForTraitChanges(_:handler:), registerForTraitChanges(_:target:action:), or registerForTraitChanges(_:action:) — gated with #available(iOS 17, *) if the implementation supports a deployment target below iOS 17 — or through the layout/draw callback that recomputes the border color (see the previous criterion). Reading unrelated traits (e.g., size class) does not count",
       "max_score": 12
     },
     {

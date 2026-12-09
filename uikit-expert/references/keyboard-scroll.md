@@ -236,9 +236,9 @@ scrollView.bottomAnchor.constraint(
 
 For apps targeting iOS 14 and earlier, or as a fallback for iOS 15.0–15.3 bugs, notification-based handling remains necessary. Three details determine whether the implementation works correctly: **coordinate conversion**, **safe area subtraction**, and **animation curve matching**.
 
-The keyboard frame from `keyboardFrameEndUserInfoKey` is in **screen coordinate space**. You must convert it to your view's coordinates — failure to do so breaks behavior in Split View, Slide Over, Stage Manager, and landscape orientation. On iOS 16.1+, the `notification.object` is the `UIScreen`, enabling screen-based conversion. On earlier versions, use `view.convert(_:from: view.window)`.
+The keyboard frame from `keyboardFrameEndUserInfoKey` is in **screen coordinate space**. You must convert it to your view's coordinates — failure to do so breaks behavior in Split View, Slide Over, Stage Manager, and landscape orientation. Convert from the screen's coordinate space, not from the window: `view.convert(_:from: view.window)` treats the frame as window coordinates, which only match the screen when the app is full screen. On iOS 16.1+, `notification.object` is the `UIScreen` the keyboard appears on; on earlier versions, use the view's `window?.windowScene?.screen`. Then use only the part of the keyboard that overlaps your view — intersect the converted frame with `view.bounds`, because the keyboard might cover only part of it.
 
-The converted keyboard height **includes the home indicator region** (~34pt on Face ID devices). Since `UIScrollView` with default `contentInsetAdjustmentBehavior` (`.automatic`) already adds `safeAreaInsets.bottom` to `adjustedContentInset`, you must subtract `view.safeAreaInsets.bottom` to avoid double-insetting.
+The overlap **includes the home indicator region** (~34pt on Face ID devices). Since `UIScrollView` with default `contentInsetAdjustmentBehavior` (`.automatic`) already adds `safeAreaInsets.bottom` to `adjustedContentInset`, you must subtract `view.safeAreaInsets.bottom` to avoid double-insetting.
 
 The keyboard uses an **undocumented animation curve value of 7**, which doesn't match any public `UIView.AnimationCurve` case (0–3). The `UIView.AnimationOptions` raw value encodes the curve in bits 16–19, so **bit-shifting left by 16** converts the raw integer to the correct option.
 
@@ -278,11 +278,20 @@ final class KeyboardAwareViewController: UIViewController {
               let curveRaw = userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt
         else { return }
         
-        // 1. Convert from screen coordinates to view coordinates
-        let keyboardViewFrame = view.convert(frameValue.cgRectValue, from: view.window)
+        // 1. Convert from the screen's coordinate space (not the window's) to the view's.
+        //    On iOS 16.1+, the notification object is the screen the keyboard appears on.
+        guard let screen = (notification.object as? UIScreen) ?? view.window?.windowScene?.screen
+        else { return }
+        // Ignore keyboards on another display (iPad with an external display)
+        guard screen == view.window?.windowScene?.screen else { return }
+        let keyboardViewFrame = screen.coordinateSpace.convert(frameValue.cgRectValue, to: view)
         
-        // 2. Subtract safe area bottom to avoid double-insetting
-        let bottomInset = keyboardViewFrame.height - view.safeAreaInsets.bottom
+        // 2. Use only the part of the keyboard that overlaps this view,
+        //    then subtract the safe area bottom to avoid double-insetting
+        let overlap = view.bounds.intersection(keyboardViewFrame)
+        let bottomInset = overlap.isEmpty
+            ? 0
+            : max(0, view.bounds.maxY - overlap.minY - view.safeAreaInsets.bottom)
         
         // 3. Bit-shift curve value by 16 for AnimationOptions
         let options = UIView.AnimationOptions(rawValue: curveRaw << 16)
@@ -298,6 +307,9 @@ final class KeyboardAwareViewController: UIViewController {
               let duration = userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double,
               let curveRaw = userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt
         else { return }
+        // iOS 16.1+: ignore keyboards on another display
+        if let screen = notification.object as? UIScreen,
+           screen != view.window?.windowScene?.screen { return }
         
         let options = UIView.AnimationOptions(rawValue: curveRaw << 16)
         
@@ -355,7 +367,7 @@ final class KeyboardObservingVC: UIViewController {
 ### ❌ Incorrect: not subtracting safe area insets
 
 ```swift
-let converted = view.convert(kbFrame, from: view.window)
+let converted = screen.coordinateSpace.convert(kbFrame, to: view)
 // ❌ Full keyboard height includes ~34pt home indicator already in adjustedContentInset
 scrollView.contentInset.bottom = converted.height  // Double-insets on Face ID devices!
 ```
@@ -611,7 +623,7 @@ WWDC 2025 (June 9, 2025) introduced iOS 26 with one major keyboard API improveme
 
 ### The new `NotificationCenter.MainActorMessage` API
 
-UIKit in iOS 26 represents each keyboard notification as a dedicated message type — for example `UIResponder.KeyboardWillShowMessage`, whose subject is the `UIScreen`. Properties like `animationDuration`, `endFrame`, and `screen` are available directly on the message. Observe it with `addObserver(of:for:using:)` and the `.keyboardWillShow` identifier.
+UIKit in iOS 26 represents each keyboard notification as a dedicated message type — for example `UIResponder.KeyboardWillShowMessage` or `UIResponder.KeyboardWillChangeFrameMessage`, whose subject is the `UIScreen`. Properties like `animationDuration`, `endFrame`, and `screen` are available directly on the message. Observe one with `addObserver(of:for:using:)` and its identifier. `.keyboardWillChangeFrame` also fires when the keyboard hides, so a single handler can both raise and restore the layout.
 
 ### ✅ Correct: iOS 26 strongly typed keyboard notifications
 
@@ -623,14 +635,20 @@ private var keyboardToken: NotificationCenter.ObservationToken?
 
 func startObservingKeyboard() {
     keyboardToken = NotificationCenter.default.addObserver(
-        of: UIScreen.self, for: .keyboardWillShow
+        of: UIScreen.self, for: .keyboardWillChangeFrame
     ) { [weak self] message in
-        guard let self else { return }
+        // Ignore keyboards on another display (iPad with an external display)
+        guard let self, message.screen == view.window?.windowScene?.screen else { return }
         let duration = message.animationDuration   // TimeInterval, no casting
 
-        // endFrame is in screen coordinates — convert, then subtract the safe area
+        // endFrame is in screen coordinates — convert, intersect with the view,
+        // then subtract the safe area. When the keyboard hides, the end frame
+        // is offscreen, the intersection is empty, and the inset returns to 0.
         let frame = view.convert(message.endFrame, from: message.screen.coordinateSpace)
-        let overlap = max(0, view.bounds.maxY - frame.minY - view.safeAreaInsets.bottom)
+        let intersection = view.bounds.intersection(frame)
+        let overlap = intersection.isEmpty
+            ? 0
+            : max(0, view.bounds.maxY - intersection.minY - view.safeAreaInsets.bottom)
 
         UIView.animate(withDuration: duration, delay: 0, options: .flushUpdates) {
             self.bottomConstraint.constant = overlap
@@ -644,7 +662,7 @@ func stopObservingKeyboard() {
 }
 ```
 
-The same rules as the legacy path apply: keep the token, capture `self` weakly, and convert the frame before using it.
+Keep the token for as long as you need updates — unlike a legacy observer token, a released `ObservationToken` ends the observation, so the handler silently stops firing. As with the legacy path, capture `self` weakly and convert the frame before using it.
 
 ### ❌ Incorrect: old userInfo dictionary parsing (still works but now legacy)
 
@@ -686,7 +704,7 @@ On iOS 26, the new strongly typed `NotificationCenter.MainActorMessage` APIs eli
 - [ ] Content bottom anchored to `view.keyboardLayoutGuide.topAnchor`
 - [ ] iPad: `followsUndockedKeyboard = true` set for floating/split keyboard tracking
 - [ ] ScrollView pinned to keyboard guide handles content insets automatically
-- [ ] Pre-iOS 15 fallback converts keyboard frame with `view.convert(_:from: view.window)`
+- [ ] Pre-iOS 15 fallback converts the keyboard frame from the screen's coordinate space (`screen.coordinateSpace.convert(_:to: view)`), not from `view.window`, and uses only the part that overlaps the view
 - [ ] Pre-iOS 15 fallback subtracts `view.safeAreaInsets.bottom` to avoid double-insetting
 - [ ] Notification-based handling matches animation curve from `keyboardAnimationCurveUserInfoKey`
 - [ ] `contentInsetAdjustmentBehavior` set appropriately on scroll views

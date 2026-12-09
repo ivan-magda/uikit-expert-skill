@@ -354,15 +354,20 @@ animator.startAnimation()
 
 ```swift
 // ✅ Keyboard animation with .flushUpdates (iOS 26+, typed keyboard message)
-// Keep the token and capture self weakly — a discarded token with a strong
-// `self` leaves the observer registered and the view controller alive.
+// Keep the token: observation ends when the token is released, so a discarded
+// token silently stops the handler. Capture self weakly so the stored closure
+// doesn't keep the view controller alive.
 keyboardToken = NotificationCenter.default.addObserver(
-    of: UIScreen.self, for: .keyboardWillShow
+    of: UIScreen.self, for: .keyboardWillChangeFrame   // also fires when the keyboard hides
 ) { [weak self] message in
-    guard let self else { return }
+    // Ignore keyboards on another display (iPad with an external display)
+    guard let self, message.screen == view.window?.windowScene?.screen else { return }
     let endFrame = view.convert(message.endFrame, from: message.screen.coordinateSpace)
+    // The keyboard can cover only part of the view — use the overlapping part;
+    // a hidden keyboard's end frame is offscreen, so the intersection is empty
+    let overlap = view.bounds.intersection(endFrame)
     UIView.animate(withDuration: message.animationDuration, delay: 0, options: .flushUpdates) {
-        self.bottomConstraint.constant = self.view.bounds.maxY - endFrame.minY
+        self.bottomConstraint.constant = overlap.isEmpty ? 0 : self.view.bounds.maxY - overlap.minY
     }
 }
 ```

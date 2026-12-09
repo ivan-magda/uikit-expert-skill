@@ -558,7 +558,7 @@ Observation tracking (with the plist key on iOS 18, or by default on iOS 26) wor
 - **UIView**: `layoutSubviews()`, `updateConstraints()`, `draw(_:)`
 - **UIViewController**: `viewWillLayoutSubviews()`, `updateViewConstraints()`
 - **Cells**: `configurationUpdateHandler`, `updateConfiguration(using:)`
-- **iOS 26 only**: `updateProperties()` on UIView and UIViewController — a new update phase that runs before layout and is the recommended place for observation-driven property changes
+- **iOS 26+**: `updateProperties()` on UIView and UIViewController — a new update phase that runs before layout and is the recommended place for observation-driven property changes
 
 The feature works with both `UICollectionView` and `UITableView`, and with custom `UIContentConfiguration` types — not just `UIListContentConfiguration`.
 
