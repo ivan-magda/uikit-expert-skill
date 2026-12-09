@@ -89,7 +89,7 @@ The crash message `BUG_IN_CLIENT_OF_DIFFABLE_DATA_SOURCE__DUPLICATE_ITEM_IDENTIF
 - **Duplicate models in source data.** Deduplicate before building the snapshot: `let unique = Array(Dictionary(grouping: items, by: \.id).compactMap(\.value.first))`
 - **Enum cases without distinguishing associated values.** `case loading` can appear only once. Fix: `case loading(UUID)` so each placeholder is unique.
 - **Incorrect Hashable** causing unrelated items to hash-collide into equality.
-- **Race conditions** applying snapshots from both main and background queues simultaneously—the internal state becomes inconsistent. Always apply from **one queue consistently** (prefer main).
+- **Race conditions** applying snapshots from both main and background queues simultaneously—the internal state becomes inconsistent. Always apply from **one queue consistently** — in Swift, the main actor (see the thread safety rule below).
 
 ```swift
 // ❌ Crash: enum case used as placeholder without unique identity
@@ -173,7 +173,9 @@ func switchCellType(for itemID: Recipe.ID) {
 
 ### Thread safety rule
 
-`apply()` can be called from a background thread, but you **must always use the same queue**. Mixing main-queue and background-queue applies causes internal state corruption and assertion failures. The safest pattern is to always dispatch to `DispatchQueue.main` or use Swift concurrency's `@MainActor`.
+In Swift, `UICollectionViewDiffableDataSource` and its `apply` methods are declared `@MainActor @preconcurrency`: **apply snapshots on the main actor**. Under Swift 6 strict concurrency checking, calling `apply` from a nonisolated context is a compile-time error, and awaiting it from a background task runs it on the main actor anyway — so don't add `nonisolated` or `@unchecked Sendable` workarounds to force a background apply.
+
+Apple's documentation still says `apply` can be called from a background queue as long as you **always use the same queue**. That rule comes from the Objective-C API and applies only to code outside Swift's concurrency checking. Either way, never mix queues: mixing main-queue and background-queue applies causes internal state corruption and assertion failures.
 
 ---
 
