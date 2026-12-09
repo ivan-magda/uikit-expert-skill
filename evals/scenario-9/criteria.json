@@ -9,7 +9,7 @@
     },
     {
       "name": "App-delegate lifecycle work moved to the scene",
-      "description": "The work in applicationDidBecomeActive (starting the analytics session) moves to a scene callback such as sceneDidBecomeActive(_:), since UIKit doesn't call the app-level lifecycle methods once the app adopts scenes",
+      "description": "The work in applicationDidBecomeActive (starting the analytics session) no longer relies on that app-delegate callback, which UIKit doesn't call once the app adopts scenes. It moves to a scene callback such as sceneDidBecomeActive(_:), or to a single observer of UIApplication.didBecomeActiveNotification for app-wide state",
       "max_score": 5
     },
     {
@@ -49,7 +49,7 @@
     },
     {
       "name": "canOpenURL replaced",
-      "description": "The profile link calls UIApplication.shared.open(_:options:completionHandler:) and falls back to the web profile when the completion reports false, instead of checking canOpenURL(_:) first",
+      "description": "The profile link attempts UIApplication.shared.open(_:options:completionHandler:) or the async open(_:options:) and falls back to the web profile when the result is false, instead of checking canOpenURL(_:) first",
       "max_score": 10
     },
     {
