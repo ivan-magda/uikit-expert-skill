@@ -80,6 +80,18 @@ Additional pitfalls to watch for: views can **disappear or collapse to zero size
 
 **Do not** set `translatesAutoresizingMaskIntoConstraints = false` on `UIViewController.view` or on views whose positioning is managed by a parent container (like `UITableViewCell.contentView`). These views rely on the autoresizing mask bridge.
 
+### Layout margins default to zero on iOS 27.1
+
+On iOS 27.1 and later, the default layout margins of a plain `UIView` are zero (iOS & iPadOS 27.2 release notes). A view controller still gives its root view `systemMinimumLayoutMargins`. A custom view that pins content to its own `layoutMarginsGuide` without setting margins loses the 8-point padding it had before. Declare the padding the view owns, or inherit it deliberately:
+
+```swift
+// The view owns its padding — same result on every iOS version
+container.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
+
+// Or inherit the view controller's margins in a direct subview of its root view
+container.preservesSuperviewLayoutMargins = true
+```
+
 ---
 
 ## 3. Constraint churn destroys performance
@@ -632,3 +644,4 @@ iOS 26's `.flushUpdates` is the first major quality-of-life improvement to const
 - [ ] No `setNeedsLayout()` or `setNeedsUpdateConstraints()` inside `layoutSubviews` or `viewDidLayoutSubviews`
 - [ ] UIStackView nesting limited to 1–2 levels in reusable cells
 - [ ] iOS 26+: `.flushUpdates` used for constraint animation where available
+- [ ] Custom views that pin to their own `layoutMarginsGuide` set `directionalLayoutMargins` (or inherit margins on purpose) — default margins are zero on iOS 27.1+

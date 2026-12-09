@@ -1,6 +1,6 @@
-# Modern UIKit: the complete guide for iOS 18 through iOS 26
+# Modern UIKit: the complete guide for iOS 18 through iOS 27
 
-UIKit's 2025–2026 releases represent its most significant evolution since diffable data sources. **iOS 26 makes UIKit reactive by default** — the Observation framework now drives automatic view updates, a new `updateProperties()` lifecycle method cleanly separates content from layout, and `.flushUpdates` eliminates manual `layoutIfNeeded()` calls during animation. Meanwhile, the scene lifecycle becomes mandatory, Liquid Glass reshapes the interaction layer, and typed notifications bring compile-time safety to `NotificationCenter`. This guide covers every major API change with production-ready Swift code.
+UIKit's 2025–2026 releases represent its most significant evolution since diffable data sources. **iOS 26 makes UIKit reactive by default** — the Observation framework now drives automatic view updates, a new `updateProperties()` lifecycle method cleanly separates content from layout, and `.flushUpdates` eliminates manual `layoutIfNeeded()` calls during animation. Meanwhile, Liquid Glass reshapes the interaction layer and typed notifications bring compile-time safety to `NotificationCenter`. **iOS 27** makes the scene lifecycle a launch requirement for apps built with its SDK, adds observation tracking to compositional layout section providers, and lets iPhone apps resize on iPad and in iPhone Mirroring. This guide covers every major API change with production-ready Swift code.
 
 ---
 
@@ -27,6 +27,7 @@ UIKit wraps these methods with observation tracking, organized by class:
 - **UIViewController**: `updateProperties()` (iOS 26+), `viewWillLayoutSubviews()`, `viewDidLayoutSubviews()`, `updateViewConstraints()`, `updateContentUnavailableConfiguration(using:)`
 - **UICollectionViewCell / UITableViewCell**: `updateConfiguration(using:)`, `configurationUpdateHandler`
 - **UIButton**: `updateConfiguration()`, `configurationUpdateHandler`
+- **UICollectionViewCompositionalLayout** (iOS 27+): the section provider closure
 - **UIPresentationController**: `containerViewWillLayoutSubviews()`, `containerViewDidLayoutSubviews()`
 
 ### How automatic tracking works in practice
@@ -186,9 +187,9 @@ For full constraint animation patterns and the `.flushUpdates` API (including `U
 
 ### The enforcement timeline
 
-Apple has been tightening the screws on scene lifecycle adoption across three releases. In **iOS 18.4**, UIKit began logging a warning: "This process does not adopt UIScene lifecycle." In **iOS 26**, that warning escalates but the app still launches. In **iOS 27** (building with the iOS 27 SDK), **apps that haven't adopted the scene lifecycle will crash on launch** with an assert before any AppDelegate methods fire.
+Apple has been tightening the screws on scene lifecycle adoption across three releases. In **iOS 18.4**, UIKit began logging a warning: "This process does not adopt UIScene lifecycle." In **iOS 26**, that warning escalates but the app still launches. **Beginning in iOS 27** (and iPadOS, Mac Catalyst, tvOS, and visionOS 27), **apps built with the latest SDK must adopt the scene-based life cycle or they fail to launch** (Apple's "Transitioning to the UIKit scene-based life cycle" and the iOS 27 release notes).
 
-The enforcement is tied to the SDK you build with, not the OS version the app runs on. Existing binaries compiled with older SDKs continue to work. Only adoption of the scene **lifecycle** is required — supporting multiple scenes is optional.
+The enforcement is tied to the SDK you build with, not only the OS version the app runs on: binaries built with the iOS 26 SDK keep launching on iOS 27. Once you build with Xcode 27, the requirement applies. Only adoption of the scene **lifecycle** is required — supporting multiple scenes is optional.
 
 ### Info.plist configuration
 
@@ -255,6 +256,22 @@ The AppDelegate retains `application(_:didFinishLaunchingWithOptions:)` for non-
 ### TN3187 migration steps
 
 Apple Technical Note TN3187 (published May 2025, revised June 2025) outlines the migration process: determine if migration is needed (missing `UIApplicationSceneManifest` or unimplemented `configurationForConnecting`), choose static (Info.plist) or dynamic (AppDelegate callback) configuration, create a `SceneDelegate` class, migrate lifecycle methods, and test in Split View and Stage Manager on iPad.
+
+### Other iOS 27 SDK changes around scenes
+
+- **Launch screen.** Apps built with the iOS 27 SDK must declare one of `UILaunchStoryboardName`, `UILaunchStoryboards`, `UILaunchScreen`, or `UILaunchScreens` in Info.plist. The App Store rejects apps without one (TN3208).
+- **Non-interactive external displays.** With the iOS 27 SDK, the system no longer offers `windowExternalDisplayNonInteractive` scenes automatically. Register a scene accessory from the view controller that owns the content, and keep the returned registration; on earlier systems keep the scene-role configuration:
+
+  ```swift
+  if #available(iOS 27, *) {
+      // Describe the scene, including the delegate that attaches its window
+      let config = UISceneConfiguration()
+      config.delegateClass = ExternalDisplaySceneDelegate.self
+      externalDisplayRegistration = registerSceneAccessory(.externalNonInteractive(sceneConfiguration: config))
+  }
+  ```
+- **State restoration.** `UIScene.extendStateRestoration()` and `completeStateRestoration()` (iOS 15+) also cover background → foreground transitions in apps built with the iOS 27 SDK. Pair every `extend` with a `complete`.
+- **Orientation.** `application(_:supportedInterfaceOrientationsFor:)` is deprecated in iOS 27. Implement `UIWindowSceneDelegate.supportedInterfaceOrientations(for:)` (iOS 27+) to set a scene's orientations. In resizable environments the system treats them as a preference — see `references/adaptive-appearance.md`.
 
 ---
 
@@ -339,7 +356,7 @@ tabBarController.tabs = [
 tabBarController.tabBarMinimizeBehavior = .onScrollDown
 ```
 
-Tab groups appear as a single tab in the compact tab bar and expand into sections in the sidebar. Individual tabs support `preferredPlacement` options: `.fixed` (always visible), `.sidebarOnly`, and `.pinned` (trailing edge, icon only). The sidebar shows automatically on iPad landscape and can be toggled via `tabBarController.sidebar.isHidden`.
+Tab groups appear as a single tab in the compact tab bar and expand into sections in the sidebar. Individual tabs support `preferredPlacement` options: `.fixed` (always visible), `.sidebarOnly`, and `.pinned` (trailing edge, icon only). The sidebar shows automatically on iPad landscape and can be toggled via `tabBarController.sidebar.isHidden`. In iOS 27, iPhone apps can opt into the sidebar with `sidebar.preferredPlacement = .sidebar`; the system shows it only when there's room, so check `sidebar.isAvailable` and keep nested destinations reachable when it's `false`. `prominentTabIdentifier` (iOS 27) makes any tab prominent. See `references/navigation-patterns.md` section 9.
 
 ---
 
@@ -502,15 +519,38 @@ let layout = UICollectionViewCompositionalLayout.list(using: config)
 
 CompositionalLayout supports per-section layouts via `sectionProvider`, orthogonal scrolling with `section.orthogonalScrollingBehavior = .continuous`, and declarative sizing with `.fractionalWidth`, `.absolute`, and `.estimated` dimensions — all without subclassing or delegate methods.
 
+### canOpenURL → open and handle failure (iOS 27)
+
+`UIApplication.canOpenURL(_:)` is deprecated in iOS 27. Attempt to open the URL and handle the failure instead of validating it first; universal links remove the need for the check entirely. Apps built with the iOS 27 SDK can also declare at most 25 entries in `LSApplicationQueriesSchemes` (down from 50).
+
+```swift
+// ❌ Deprecated in iOS 27
+if UIApplication.shared.canOpenURL(url) {
+    UIApplication.shared.open(url)
+}
+
+// ✅ Attempt to open, handle failure (iOS 10+)
+UIApplication.shared.open(url) { success in
+    if !success { self.showFallback(for: url) }
+}
+```
+
+---
+
+## 8. Other iOS 27 behavior changes
+
+- **Menu images on iPadOS and macOS.** In iPadOS 27 and macOS 27, the menu bar and context menus don't show images set on menu elements by default. When an image carries meaning, set `preferredImageVisibility = .visible` on the `UIMenuElement` (iOS 27; also `.automatic` and `.hidden`). UIKit still shows images for common system items such as Settings, Share, and Print.
+- **Drag sessions without a gesture.** In iOS 27, Siri can load content from your drag interactions — for example, when someone invokes Apple Intelligence from a context menu, the system calls your `UIDragInteractionDelegate` methods. Because the drag session may start without a user gesture, don't animate or present modal UI in `dragInteraction(_:sessionWillBegin:)`. Start it on the first `dragInteraction(_:sessionDidMove:)` call for the session instead — that callback repeats as the drag moves, so track whether you've already started it.
+
 ---
 
 ## Conclusion
 
-The iOS 18–26 era marks UIKit's transition from an imperative framework to a **reactive, declarative-friendly system**. Three changes stand out as the most impactful for existing codebases.
+The iOS 18–27 era marks UIKit's transition from an imperative framework to a **reactive, declarative-friendly system**. Three changes stand out as the most impactful for existing codebases.
 
 First, **automatic observation tracking** (available today on iOS 18 with a single plist key) eliminates manual invalidation patterns that have plagued UIKit development for over a decade. The new `updateProperties()` phase in iOS 26 makes the separation of content updates from layout geometry both natural and enforced by the framework.
 
-Second, the **mandatory scene lifecycle** in iOS 27 SDK builds means migration is no longer optional. Apps that haven't adopted `UISceneDelegate` by the iOS 27 timeframe will crash on launch. TN3187 provides a clear migration path, but the work should start now.
+Second, the **mandatory scene lifecycle** in iOS 27 SDK builds means migration is no longer optional. Apps built with the iOS 27 SDK fail to launch without a `UISceneDelegate`. TN3187 provides a clear migration path.
 
 Third, the **API modernization table** above represents a decade of accumulated improvements. Apps still using `textLabel`, string-based cell registration, or `FlowLayout` are leaving significant performance and maintainability gains on the table. The modern APIs aren't just newer — they're fundamentally better abstractions that produce less code, fewer bugs, and faster cells.
 ---
@@ -522,7 +562,10 @@ Third, the **API modernization table** above represents a decade of accumulated 
 - [ ] No observed properties modified inside tracked methods (prevents update storms / infinite loops)
 - [ ] iOS 26: `updateProperties()` used for content/styling; `layoutSubviews()` reserved for geometry; `updateProperties()` never called directly (use `setNeedsUpdateProperties()`)
 - [ ] iOS 26: `.flushUpdates` used for constraint and Observable-driven animation
-- [ ] UIScene lifecycle adopted: `UIApplicationSceneManifest` in Info.plist, window setup in SceneDelegate
+- [ ] UIScene lifecycle adopted: `UIApplicationSceneManifest` in Info.plist, window setup in SceneDelegate (required with the iOS 27 SDK)
+- [ ] iOS 27 SDK: a launch screen key in Info.plist; non-interactive external display content registered with `registerSceneAccessory(_:)`
+- [ ] No `canOpenURL(_:)` check before `open(_:)` — open and handle failure; at most 25 `LSApplicationQueriesSchemes` entries with the iOS 27 SDK
+- [ ] Drag delegates don't animate or present UI in `sessionWillBegin` (iOS 27 drag sessions can start without a gesture); meaningful menu images set `preferredImageVisibility = .visible`
 - [ ] Deep links handled per-scene via `scene(_:willConnectTo:options:)` or `scene(_:continue:)`
 - [ ] Liquid Glass: `UIGlassEffect` with `UIVisualEffectView`, gated behind `#available(iOS 26, *)`
 - [ ] iOS 26 floating tab bar: custom `UITabBarAppearance` removed behind `#available` check

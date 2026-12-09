@@ -48,8 +48,8 @@
       "max_score": 10
     },
     {
-      "name": "viewDidLayoutSubviews limited to layer work",
-      "description": "If viewDidLayoutSubviews is overridden, it contains ONLY lightweight layer adjustments (e.g., cornerRadius, shadowPath) and does NOT set up constraints or subviews",
+      "name": "viewDidLayoutSubviews kept lightweight",
+      "description": "If viewDidLayoutSubviews is overridden, it contains only lightweight, idempotent layout work (e.g., cornerRadius, shadowPath, or values derived from view.bounds that must follow resizing) and does NOT create subviews or set up constraints",
       "max_score": 7
     },
     {

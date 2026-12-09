@@ -287,6 +287,8 @@ class AnimationVC: UIViewController {
 
 The memory graph becomes: `RunLoop → CADisplayLink → WeakProxy --weak→ ViewController`. When the VC deallocates, the proxy's target becomes `nil` and it auto-invalidates the display link. An even more generic alternative uses `forwardingTarget(for:)` to transparently forward any selector — this is the pattern Facebook's React Native uses in production.
 
+**Which display the link follows.** `CADisplayLink(target:selector:)` creates a link for the main display. On iOS 27+, prefer `view.window?.windowScene?.displayLink(target:selector:)`, which targets the display associated with the scene — it matters when the scene is on an external display or in iPhone Mirroring. `UIScreen.displayLink(withTarget:selector:)` is deprecated in iOS 27. Either way, the link retains its target, so keep the weak proxy.
+
 ### Trap D: Nested closures silently re-capture strong self
 
 This is the subtlest trap. An outer closure correctly uses `[weak self]` and `guard let self`. But `guard let self` creates a **strong local reference**. Any inner stored closure captures this strong `self` by default:
