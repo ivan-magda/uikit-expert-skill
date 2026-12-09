@@ -4,7 +4,7 @@
   "checklist": [
     {
       "name": "Scene life cycle adopted",
-      "description": "A UIWindowSceneDelegate creates the window with UIWindow(windowScene:) in scene(_:willConnectTo:options:), sets the gallery inside its UINavigationController as the root view controller, and makes the window visible; the scene is configured through UIApplicationSceneManifest in Info.plist or application(_:configurationForConnecting:options:). The app delegate no longer creates the window or uses UIWindow(frame:)",
+      "description": "A UIWindowSceneDelegate creates the window with UIWindow(windowScene:) in scene(_:willConnectTo:options:), sets the gallery inside its UINavigationController as the root view controller, makes the window visible, and keeps it in the scene delegate's window property (a local constant is released after the method returns); the scene is configured through UIApplicationSceneManifest in Info.plist or application(_:configurationForConnecting:options:). The app delegate no longer creates the window or uses UIWindow(frame:)",
       "max_score": 15
     },
     {
@@ -34,7 +34,7 @@
     },
     {
       "name": "Size-dependent layout follows resizing",
-      "description": "Item size, column count, and the thumbnail pixel width are recomputed when the available width changes, including a resize within the same size class, and when the display scale changes — e.g., in viewDidLayoutSubviews/viewWillLayoutSubviews or a compositional layout section provider reading the layout environment (a trait-change handler alone misses width changes within one size class) — rather than computed once in viewDidLoad or viewIsAppearing",
+      "description": "After a width change (including a resize within the same size class) or a display-scale change, the cells fit the current width, the column count follows the solution's adaptive rule, and the thumbnail pixel width reflects the current cell width and display scale — e.g., by updating them in viewDidLayoutSubviews/viewWillLayoutSubviews or a compositional layout section provider reading the layout environment (a trait-change handler alone misses width changes within one size class), rather than computing them once in viewDidLoad or viewIsAppearing",
       "max_score": 10
     },
     {
