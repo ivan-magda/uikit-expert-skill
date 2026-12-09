@@ -25,7 +25,7 @@ Pick the entry point:
   2. Lifecycle — one-time setup in `viewDidLoad`, geometry in `viewIsAppearing`
   3. Auto Layout — batch activation, zero churn
   4. Collection views — DiffableDataSource + CompositionalLayout + CellRegistration
-  5. Navigation — all 4 appearance slots, concurrent-transition guards
+  5. Navigation — custom bar appearance in all 4 slots (on iOS 26+, prefer the system appearance), concurrent-transition guards
   6. Animation, memory (`[weak self]`, Task cancellation), concurrency (`@MainActor`)
   7. Interop, image loading, keyboard, Dynamic Type / VoiceOver / dark mode
   8. Gate every API newer than the deployment target (not only iOS 26+ features) with `#available` and a fallback
@@ -89,7 +89,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 ```
 
 ### Navigation — see `references/navigation-patterns.md`
-- Configure all 4 `UINavigationBarAppearance` slots (standard, scrollEdge, compact, compactScrollEdge)
+- When you customize bar appearance (iOS 15–18, or a deliberate brand style), configure all 4 `UINavigationBarAppearance` slots (standard, scrollEdge, compact, compactScrollEdge) — a `nil` `scrollEdgeAppearance` falls back to a transparent background. On iOS 26+, prefer the system appearance and avoid custom bar backgrounds (TN3106)
 - Set appearance on `navigationItem` (per-VC) in `viewDidLoad`, not on `navigationBar` in `viewWillAppear`
 - Use `setViewControllers(_:animated:)` for deep links — not sequential push calls
 - Guard against concurrent transitions — check `transitionCoordinator` before push/pop
@@ -171,7 +171,7 @@ One gate per domain (details in the matching Core Guideline above). Items before
 - [ ] **Lifecycle** — no geometry in `viewDidLoad` (use `viewIsAppearing`); overrides call `super` (except a `loadView` that builds the view); child VC = `addChild → addSubview → didMove`; `deinit` confirms dealloc
 - [ ] **Auto Layout** — `translatesAutoresizingMaskIntoConstraints = false` on views you constrain; no priority change to/from `.required` at runtime; no `setNeedsLayout()` inside `layoutSubviews` (infinite loop). *Optional:* batch with `NSLayoutConstraint.activate([])`; no churn (toggle `isActive`/`.constant`)
 - [ ] **Collection views** — diffable + stable identifiers; no duplicate snapshot IDs (`BUG_IN_CLIENT` crash); registration not created inside the cell provider. *Optional:* `reconfigureItems` instead of `reloadItems`; `CellRegistration` instead of string dequeue
-- [ ] **Navigation** — all 4 appearance slots; on `navigationItem` not `navigationBar`; concurrent-transition guard
+- [ ] **Navigation** — custom bar appearance sets all 4 slots (on iOS 26+, the system appearance is preferred); on `navigationItem` not `navigationBar`; concurrent-transition guard
 - [ ] **Animation** — API fits use case; constraint animation flush → update → animate; `CAAnimation` sets model value first
 - [ ] **Memory** — `[weak self]` in stored or long-lived escaping closures; `Task`s cancelled in `viewDidDisappear`; timers/display links/tasks started in an appearance callback when stopped on disappearance; delegates `weak`; no strong-self recapture in nested closures
 - [ ] **Concurrency** — `Task.isCancelled` checked after `await`; no `DispatchQueue.main.sync` hop to main. *Optional:* no redundant `@MainActor` on VC subclasses
