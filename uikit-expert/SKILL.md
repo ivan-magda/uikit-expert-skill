@@ -190,17 +190,17 @@ One gate per domain (details in the matching Core Guideline above). Items before
 - [ ] **Modern APIs** — every API newer than the deployment target is behind `#available` with a fallback; no writes to observed properties inside tracked methods; no direct `updateProperties()` calls; an app built with the iOS 27 SDK adopts the `UIScene` lifecycle and declares a launch screen. *Optional:* `UIScene` lifecycle on earlier SDKs; `UIObservationTrackingEnabled`
 
 ## References
-- `references/view-controller-lifecycle.md` — Lifecycle ordering, viewIsAppearing, child VC containment
+- `references/view-controller-lifecycle.md` — Lifecycle ordering, viewIsAppearing vs. layout callbacks under resizing, child VC containment
 - `references/auto-layout.md` — Batch activation, constraint churn, priority, animation, debugging
 - `references/modern-collection-views.md` — Diffable data sources, compositional layout, CellRegistration
 - `references/cell-configuration.md` — UIContentConfiguration, UIBackgroundConfiguration, configurationUpdateHandler
 - `references/list-performance.md` — Prefetching, cell reuse, reconfigureItems, scroll performance
-- `references/navigation-patterns.md` — Bar appearance, concurrent transitions, large titles, deep links
+- `references/navigation-patterns.md` — Bar appearance, concurrent transitions, large titles, deep links, iOS 27 bar minimization, tabs, sidebar, and vertical bars
 - `references/animation-patterns.md` — UIView.animate, UIViewPropertyAnimator, CAAnimation, springs
 - `references/memory-management.md` — Retain cycles, [weak self], Timer/CADisplayLink/nested closure traps
 - `references/concurrency-main-thread.md` — @MainActor, Task lifecycle, Swift 6, GCD migration
 - `references/uikit-swiftui-interop.md` — UIHostingController, UIViewRepresentable, sizing, state bridging
 - `references/image-loading.md` — Downsampling, decoded bitmap math, cell reuse race condition
 - `references/keyboard-scroll.md` — UIKeyboardLayoutGuide, scroll view insets, iPad floating keyboard
-- `references/adaptive-appearance.md` — Trait changes, Dynamic Type, dark mode, VoiceOver, accessibility
-- `references/modern-uikit-apis.md` — Observation framework, updateProperties(), .flushUpdates, UIScene, Liquid Glass
+- `references/adaptive-appearance.md` — Trait changes, iOS 27 resizable iPhone apps and iPhone Duo, Dynamic Type, dark mode, VoiceOver, accessibility
+- `references/modern-uikit-apis.md` — Observation framework, updateProperties(), .flushUpdates, UIScene and other iOS 27 SDK requirements, Liquid Glass, canOpenURL
