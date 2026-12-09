@@ -378,7 +378,7 @@ downloadToken = NotificationCenter.default.addObserver(
 }
 ```
 
-`MainActorMessage` guarantees main-thread execution; `AsyncMessage` is `Sendable` for cross-concurrency use. Both protocols bridge with legacy `Notification` by implementing `makeMessage(_:) -> Self?` and `makeNotification(_:) -> Notification`, so old-style posts are received by new-style observers and vice versa. Apple already ships typed messages for system notifications — for example, `UIResponder.KeyboardWillShowMessage`, observed with `addObserver(of: UIScreen.self, for: .keyboardWillShow)`, replaces `UIResponder.keyboardWillShowNotification`.
+`MainActorMessage` guarantees main-thread execution; `AsyncMessage` is `Sendable` for cross-concurrency use. Both protocols can bridge an existing `Notification`: set the message's `static var name` to that notification's name and implement `makeMessage(_:) -> Self?` and `makeNotification(_:) -> Notification`. Old-style posts then reach new-style observers and vice versa — without a matching `name`, the typed observer never sees the existing posts. Apple already ships typed messages for system notifications — for example, `UIResponder.KeyboardWillShowMessage`, observed with `addObserver(of: UIScreen.self, for: .keyboardWillShow)`, replaces `UIResponder.keyboardWillShowNotification`.
 
 ---
 

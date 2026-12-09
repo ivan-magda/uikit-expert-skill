@@ -255,6 +255,11 @@ class ProfileViewController: UIViewController {
         navigationItem.standardAppearance = appearance
         navigationItem.scrollEdgeAppearance = appearance
         navigationItem.compactAppearance = appearance
+        // A nil item slot inherits the bar's slot — set all four, or compact
+        // height at the scroll edge shows the global opaque appearance
+        if #available(iOS 15.0, *) {
+            navigationItem.compactScrollEdgeAppearance = appearance
+        }
     }
 }
 ```

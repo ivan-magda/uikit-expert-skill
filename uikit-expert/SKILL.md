@@ -89,7 +89,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 ```
 
 ### Navigation — see `references/navigation-patterns.md`
-- When you customize bar appearance (iOS 15–18, or a deliberate brand style), configure all 4 `UINavigationBarAppearance` slots (standard, scrollEdge, compact, compactScrollEdge) — a `nil` `scrollEdgeAppearance` falls back to a transparent background. On iOS 26+, prefer the system appearance and avoid custom bar backgrounds (TN3106)
+- When you customize bar appearance (iOS 15–18, or a deliberate brand style), configure all 4 `UINavigationBarAppearance` slots (standard, scrollEdge, compact, compactScrollEdge) — a `nil` slot on `navigationItem` falls back to the bar's slot, and a `nil` bar `scrollEdgeAppearance` falls back to a transparent background. On iOS 26+, prefer the system appearance and avoid custom bar backgrounds (TN3106)
 - Set appearance on `navigationItem` (per-VC) in `viewDidLoad`, not on `navigationBar` in `viewWillAppear`
 - Use `setViewControllers(_:animated:)` for deep links — not sequential push calls
 - Guard against concurrent transitions — check `transitionCoordinator` before push/pop

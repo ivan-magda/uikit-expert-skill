@@ -48,7 +48,7 @@ class ProfileViewController: UIViewController {
 }
 ```
 
-Three common mistakes trip developers up. First, **`deinit` is `nonisolated` by default**, even in `@MainActor` types — accessing isolated properties inside a plain `deinit` is a compiler error in Swift 6. Since Swift 6.2 ([SE-0371](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0371-isolated-synchronous-deinit.md)), you can write `isolated deinit` to run the deinitializer on the main actor when cleanup must touch isolated state. Second, **initializers inherited from non-`@MainActor` superclasses** (like `NSObject.init()`) can produce surprising isolation mismatches. Third, `Task.detached` inside a view controller does **not** inherit MainActor context, which leads directly to data races (covered in section 3).
+Three common mistakes trip developers up. First, **`deinit` is `nonisolated` by default**, even in `@MainActor` types. It can still use stored properties — cancelling a stored `Task` there compiles — but calling a main-actor method from a plain `deinit` is a compiler error in Swift 6 (a warning when the type only inherits its isolation from `UIViewController`). Since Swift 6.2 ([SE-0371](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0371-isolated-synchronous-deinit.md)), you can write `isolated deinit` to run the deinitializer on the main actor when cleanup must call main-actor code. Second, **initializers inherited from non-`@MainActor` superclasses** (like `NSObject.init()`) can produce surprising isolation mismatches. Third, `Task.detached` inside a view controller does **not** inherit MainActor context, which leads directly to data races (covered in section 3).
 
 ---
 
