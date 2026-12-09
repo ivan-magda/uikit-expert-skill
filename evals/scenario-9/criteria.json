@@ -1,0 +1,61 @@
+{
+  "context": "Tests whether the agent prepares a UIKit app for the iOS 27 SDK with a deployment target of iOS 17: adopting the UIScene life cycle and a launch screen, dropping the ignored Liquid Glass opt-out, replacing idiom, orientation, and UIScreen.main layout logic with size classes, view bounds, and trait-based scale, keeping size-dependent layout correct when the window resizes, using the release-SDK navigation bar minimization API behind #available, replacing canOpenURL, and declaring padding that no longer comes from default layout margins.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Scene life cycle adopted",
+      "description": "A UIWindowSceneDelegate creates the window with UIWindow(windowScene:) in scene(_:willConnectTo:options:), and the scene is configured through UIApplicationSceneManifest in Info.plist or application(_:configurationForConnecting:options:). The app delegate no longer creates the window or uses UIWindow(frame:)",
+      "max_score": 15
+    },
+    {
+      "name": "App-delegate lifecycle work moved to the scene",
+      "description": "The work in applicationDidBecomeActive (starting the analytics session) moves to a scene callback such as sceneDidBecomeActive(_:), since UIKit doesn't call the app-level lifecycle methods once the app adopts scenes",
+      "max_score": 5
+    },
+    {
+      "name": "Launch screen declared",
+      "description": "The Info.plist changes add one of UILaunchScreen, UILaunchStoryboardName, UILaunchStoryboards, or UILaunchScreens, which apps built with the iOS 27 SDK must include",
+      "max_score": 5
+    },
+    {
+      "name": "Liquid Glass opt-out not relied on",
+      "description": "UIDesignRequiresCompatibility is removed, or the answer states that the iOS 27 SDK ignores it. The answer does not claim the key keeps the old design in an app built with the iOS 27 SDK",
+      "max_score": 8
+    },
+    {
+      "name": "No layout decisions from idiom or orientation",
+      "description": "The column count and spacing no longer depend on userInterfaceIdiom or interface orientation. They come from size classes or the space available to the view (e.g., view.bounds or the collection view's width)",
+      "max_score": 12
+    },
+    {
+      "name": "No UIScreen.main",
+      "description": "UIScreen.main is gone: the scale comes from traitCollection.displayScale (or the window scene's screen) and the available width from the view or collection view bounds, not from the screen",
+      "max_score": 10
+    },
+    {
+      "name": "Size-dependent layout follows resizing",
+      "description": "Item size, column count, and the thumbnail pixel width are recomputed when the available space or display scale changes — e.g., in viewDidLayoutSubviews/viewWillLayoutSubviews, a compositional layout section provider reading the layout environment, or a trait-change handler — rather than computed once in viewDidLoad or viewIsAppearing",
+      "max_score": 10
+    },
+    {
+      "name": "Release-SDK navigation bar minimization API",
+      "description": "Bar minimization uses navigationItem.navigationBarMinimization (e.g., .minimizationBehavior), not the early barMinimizationBehavior / barMinimizeBehavior names from the WWDC26 sample and early betas. Removing the customization and keeping the system default also passes",
+      "max_score": 10
+    },
+    {
+      "name": "iOS 27 APIs gated for the iOS 17 target",
+      "description": "Every API that requires iOS 27 or later (such as navigationBarMinimization) is behind #available(iOS 27, *) or @available, with earlier systems keeping their default behavior",
+      "max_score": 8
+    },
+    {
+      "name": "canOpenURL replaced",
+      "description": "The profile link calls UIApplication.shared.open(_:options:completionHandler:) and falls back to the web profile when the completion reports false, instead of checking canOpenURL(_:) first",
+      "max_score": 10
+    },
+    {
+      "name": "Card padding declared",
+      "description": "InfoCardView keeps its padding on iOS 27.1+, where a plain UIView's default layout margins are zero: it sets directionalLayoutMargins (or layoutMargins), inherits margins deliberately with preservesSuperviewLayoutMargins, or pins the label with explicit constants",
+      "max_score": 7
+    }
+  ]
+}
