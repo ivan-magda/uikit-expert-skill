@@ -95,7 +95,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 - Use `setViewControllers(_:animated:)` for deep links — not sequential push calls
 - Guard against concurrent transitions — check `transitionCoordinator` before push/pop
 - Set `prefersLargeTitles` once on the bar; use `largeTitleDisplayMode` per VC
-- iOS 27+: control bar minimization with `navigationItem.navigationBarMinimization` (not the early beta and WWDC26 names `barMinimizeBehavior` / `barMinimizationBehavior`); `prominentTabIdentifier` and `sidebar.preferredPlacement = .sidebar` (check `sidebar.isAvailable`) for tabs
+- iOS 27+: control bar minimization with `navigationItem.navigationBarMinimization` (not the early beta and WWDC26 names `barMinimizeBehavior` / `barMinimizationBehavior`); `prominentTabIdentifier` and `sidebar.preferredPlacement = .sidebar` for tabs (the controller needs `.tabSidebar` mode, which `.automatic` selects only when a tab is a `UITabGroup`; check `sidebar.isAvailable`)
 
 ### Animation — see `references/animation-patterns.md`
 - `UIView.animate` — simple one-shot animations; check `finished` in completion

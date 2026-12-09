@@ -245,7 +245,8 @@ Size classes abstract away specific point dimensions into two buckets — **Comp
 
 | Configuration | Width | Height |
 |---|---|---|
-| **iPhone — portrait** (all models) | C | R |
+| **iPhone — portrait** (all models; iPhone Duo outer display) | C | R |
+| **iPhone Duo — inner display** (open) | R | R |
 | **iPhone — landscape** (standard & Pro) | C | C |
 | **iPhone — landscape** (Plus / Max / Air, ≥ 414 pt width) | R | C |
 | **iPad — full screen portrait** (all models) | R | R |
@@ -268,7 +269,7 @@ With iPadOS 16+ **Stage Manager** and resizable windows, apps can encounter arbi
 In iOS 27, iPhone apps are fully resizable in iPhone Mirroring on macOS 27, and an iPhone-only app running on iPad resizes like any iPad app. That breaks several assumptions:
 
 - **The idiom says nothing about available space.** An iPhone app on iPad or in iPhone Mirroring keeps the phone idiom while it resizes. Don't make layout decisions from `userInterfaceIdiom`; use size classes, or the size of the view itself.
-- **Interface orientation isn't a layout input.** In iOS 27, supported interface orientations are only a preference: in resizable environments the system stops honoring them once the window is resized, and the reported orientation no longer tells you the window's shape (Apple notes that in iPhone Mirroring the app runs in portrait orientation regardless of the window's aspect ratio). Use size classes or the view's bounds.
+- **Interface orientation isn't a layout input.** In iOS 27, supported interface orientations are only a preference: in continuously resizable environments the system stops honoring them once the window is resized (discrete resizing with `UIRequiresFullScreen`, below, still honors them), and the reported orientation no longer tells you the window's shape (Apple notes that in iPhone Mirroring the app runs in portrait orientation regardless of the window's aspect ratio). Use size classes or the view's bounds.
 - **Don't use `UIScreen.main`** (deprecated in iOS 26). The screen can change when the app is mirrored or moved to an external display. Read scale from `traitCollection.displayScale` — UIKit re-runs `layoutSubviews()`, `updateProperties()`, and `draw(_:)` when a trait they read changes — and the screen from `view.window?.windowScene?.screen`. For the space a view has, use its own bounds; for the scene, use `windowScene.effectiveGeometry.coordinateSpace.bounds` (iOS 26+; `windowScene.coordinateSpace.bounds` on earlier systems) and observe changes with `windowScene(_:didUpdateEffectiveGeometry:)` (iOS 26+).
 
 ```swift

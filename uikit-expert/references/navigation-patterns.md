@@ -489,17 +489,13 @@ extension ParentViewController: UIAdaptivePresentationControllerDelegate {
     func presentationControllerDidAttemptToDismiss(
         _ pc: UIPresentationController) {
         let alert = UIAlertController(
-            title: "Unsaved Changes", message: "Discard?", preferredStyle: .actionSheet)
+            title: "Unsaved Changes", message: "Discard?", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Discard", style: .destructive) { _ in
             pc.presentedViewController.dismiss(animated: true)
         })
         alert.addAction(UIAlertAction(title: "Keep Editing", style: .cancel))
-        // Anchor the sheet to the editor's Cancel button (sourceItem is iOS 16+):
-        // iPad requires a source, and in the iOS 26 design an unanchored
-        // action sheet on iPhone is centered instead of pointing at its trigger.
-        if let nav = pc.presentedViewController as? UINavigationController {
-            alert.popoverPresentationController?.sourceItem = nav.topViewController?.navigationItem.leftBarButtonItem
-        }
+        // A swipe triggers this confirmation, so there's no button to anchor an
+        // action sheet to (iPad requires one). An alert needs no anchor.
         pc.presentedViewController.present(alert, animated: true)
     }
 
@@ -676,7 +672,7 @@ Early iOS 27 betas had `navigationItem.barMinimizeBehavior` and `barMinimization
 ### Tabs and the iPhone sidebar
 
 - **Prominent tab.** `UITabBarController.prominentTabIdentifier` (iOS 27) makes any tab prominent; the prominent tab stays visible when the tab bar collapses during scrolling. When it's `nil`, a `UISearchTab` that activates search automatically can still receive the prominent treatment.
-- **Sidebar on iPhone.** iPhone apps can opt into the sidebar with `tabBarController.sidebar.preferredPlacement = .sidebar` (iOS 27). Unlike iPad, people can't switch between sidebar and tab bar in the UI; the system shows the sidebar only when there's room, for example in a regular horizontal size class. Check `sidebar.isAvailable` and, when it's `false`, make the destinations nested in tab groups reachable another way.
+- **Sidebar on iPhone.** iPhone apps can opt into the sidebar with `tabBarController.sidebar.preferredPlacement = .sidebar` (iOS 27). The controller must be in sidebar mode: the default `.automatic` mode resolves to `.tabSidebar` only when at least one tab is a `UITabGroup`, so with a flat list of tabs also set `tabBarController.mode = .tabSidebar`. Unlike iPad, people can't switch between sidebar and tab bar in the UI; the system shows the sidebar only when there's room, for example in a regular horizontal size class. Check `sidebar.isAvailable` and, when it's `false`, make the destinations nested in tab groups reachable another way.
 - **Batch tab updates.** `UITabBarController.performBatchUpdates(_:)` (iOS 27) animates several tab changes as one update, so people don't see intermediate states.
 
 ### Search, scroll edges, and other details
