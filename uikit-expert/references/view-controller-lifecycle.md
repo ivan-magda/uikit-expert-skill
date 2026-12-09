@@ -557,7 +557,7 @@ override func viewWillAppear(_ animated: Bool) {
 
 ## Conclusion
 
-The UIViewController lifecycle in 2024–2026 has a clear decision framework. **`viewIsAppearing` is the new default** for per-appearance UI work — it gives you real geometry and current traits in a callback that fires exactly once, eliminating years of workarounds with boolean flags in `viewDidLayoutSubviews`. Reserve `viewDidLoad` for one-time, size-independent setup. Reserve `viewWillAppear` exclusively for transition coordinator animations and balanced notification registration. Use `viewDidLayoutSubviews` only for continuously-updating layer calculations like corner radii that must respond to every layout pass.
+The UIViewController lifecycle in 2024–2026 has a clear decision framework. **`viewIsAppearing` is the new default** for per-appearance UI work — it gives you real geometry and current traits in a callback that fires exactly once, eliminating years of workarounds with boolean flags in `viewDidLayoutSubviews`. Reserve `viewDidLoad` for one-time, size-independent setup. Reserve `viewWillAppear` exclusively for transition coordinator animations and balanced notification registration. Use `viewDidLayoutSubviews` for lightweight, idempotent work that must respond to every layout pass, such as corner radii or sizes derived from `view.bounds` that have to follow window resizing.
 
 For child containment, the asymmetry is the key mental model: **`addChild` auto-calls `willMove`; `removeFromParent` auto-calls `didMove`**. You manually supply the other half. Reversing the order doesn't crash — it silently breaks appearance forwarding, which is worse.
 

@@ -49,7 +49,7 @@
     },
     {
       "name": "viewIsAppearing for geometry work",
-      "description": "Any geometry-dependent work (scroll-to-index, trait-based layout adjustments) is placed in viewIsAppearing rather than viewWillAppear",
+      "description": "One-time geometry-dependent work per appearance (scroll-to-index, initial trait-based layout choices) is placed in viewIsAppearing rather than viewWillAppear. Layout that must follow later size or trait changes may instead live in constraints, layout callbacks, or trait-change handlers",
       "max_score": 8
     },
     {
