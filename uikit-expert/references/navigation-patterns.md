@@ -565,7 +565,7 @@ if #available(iOS 26, *) {
 }
 ```
 
-Apple's updated guidance in TN3106: *"Starting in iOS 26, reduce your use of custom backgrounds in navigation elements. Prefer to remove custom effects and let the system determine the navigation bar background appearance."* To temporarily opt out of Liquid Glass entirely, set `UIDesignRequiresCompatibility = YES` in Info.plist (supported only as a transitional measure).
+Apple's updated guidance in TN3106: *"Starting in iOS 26, reduce your use of custom backgrounds in navigation elements. Prefer to remove custom effects and let the system determine the navigation bar background appearance."* To temporarily opt out of Liquid Glass entirely, set `UIDesignRequiresCompatibility = YES` in Info.plist (supported only as a transitional measure). The system ignores this key in apps built with the iOS 27 SDK, so it only helps while you still build with Xcode 26.
 
 Transitions in iOS 26 are now **fluid and interruptible** — users can interact with content during animations, swipe back immediately after a wrong tap, or tap back multiple times rapidly without crashes. This reduces (but does not eliminate) the need for the `SafeNavigationController` pattern described in Section 2.
 
@@ -645,7 +645,48 @@ The accessory exposes its current state via the `tabAccessoryEnvironment` trait 
 
 ### Migration checklist for iOS 26
 
-Adopting the new floating tab bar requires five steps: (1) recompile with Xcode 26 for automatic Liquid Glass; (2) remove custom `UITabBarAppearance` and `backgroundColor` overrides behind `#available(iOS 26, *)` checks; (3) ensure scroll views extend to the bottom of the screen so the glass effect renders correctly; (4) migrate from `viewControllers` to the `UITab` API (iOS 18+) for sidebar support; (5) replace custom floating toolbars above the tab bar with `UITabAccessory`. Set `UIDesignRequiresCompatibility = YES` as a temporary escape hatch if your app is severely broken.
+Adopting the new floating tab bar requires five steps: (1) recompile with Xcode 26 for automatic Liquid Glass; (2) remove custom `UITabBarAppearance` and `backgroundColor` overrides behind `#available(iOS 26, *)` checks; (3) ensure scroll views extend to the bottom of the screen so the glass effect renders correctly; (4) migrate from `viewControllers` to the `UITab` API (iOS 18+) for sidebar support; (5) replace custom floating toolbars above the tab bar with `UITabAccessory`. Set `UIDesignRequiresCompatibility = YES` as a temporary escape hatch if your app is severely broken — only while you build with the iOS 26 SDK; the iOS 27 SDK ignores the key.
+
+---
+
+## 9. iOS 27 navigation changes
+
+### Navigation bar minimization
+
+Navigation bars can slide away as people scroll, and by default they minimize in conditions the system chooses. iOS 27 adds `UINavigationItem.navigationBarMinimization`, a `UIBarMinimization` value with three settings:
+
+```swift
+// ✅ iOS 27+: minimize this screen's navigation bar on scroll
+if #available(iOS 27, *) {
+    navigationItem.navigationBarMinimization.minimizationBehavior = .onScrollDown  // .automatic, .never, .onScrollDown, .onScrollUp
+    navigationItem.navigationBarMinimization.restorationBehavior = .atScrollEdge   // .automatic, .atScrollEdge
+    // Only if you handle safe-area insets yourself — otherwise content jumps:
+    navigationItem.navigationBarMinimization.safeAreaAdjustment = .disabled       // .automatic, .enabled, .disabled
+}
+```
+
+Early iOS 27 betas had `navigationItem.barMinimizeBehavior` and `barMinimizationSafeAreaAdjustment`, and the original WWDC26 session code spelled the first one `barMinimizationBehavior`. The release SDK replaces them with `navigationBarMinimization` — don't generate the early names. The tab bar's `tabBarMinimizeBehavior` (iOS 26) is unchanged.
+
+### Tabs and the iPhone sidebar
+
+- **Prominent tab.** `UITabBarController.prominentTabIdentifier` (iOS 27) makes any tab prominent; the prominent tab stays visible when the tab bar collapses during scrolling. When it's `nil`, a `UISearchTab` that activates search automatically can still receive the prominent treatment.
+- **Sidebar on iPhone.** iPhone apps can opt into the sidebar with `tabBarController.sidebar.preferredPlacement = .sidebar` (iOS 27). Unlike iPad, people can't switch between sidebar and tab bar in the UI; the system shows the sidebar only when there's room, for example in a regular horizontal size class. Check `sidebar.isAvailable` and, when it's `false`, make the destinations nested in tab groups reachable another way.
+- **Batch tab updates.** `UITabBarController.performBatchUpdates(_:)` (iOS 27) animates several tab changes as one update, so people don't see intermediate states.
+
+### Search, scroll edges, and other details
+
+- **Inline scope bar.** In apps built with the iOS 27 SDK, a `UISearchController` that uses center search-bar placement shows its scope bar on the same row as the search field, inside the navigation bar when the field is hosted there. Re-check layouts with long scope titles.
+- **Scroll edge effect.** In iOS 27, the `.automatic` style of a scroll view's edge effect (`scrollView.topEdgeEffect.style`) no longer switches between `.soft` and `.hard`; it has its own visuals. A hard-coded `.soft` no longer matches the system default — remove explicit styles unless the design needs them.
+- **Title alignment.** `UINavigationItem.titleAlignment` (iOS 27.2) overrides the system's title alignment (`.automatic`, `.leading`, `.center`); custom title views can read the resolved value from `traitCollection.navigationTitleAlignment`.
+- **Bar item priority.** `UIBarButtonItem.visibilityPriority` (iOS 27): items with a higher priority stay visible longer when the bar runs out of space.
+- **Sheet placement.** `UISheetPresentationController.preferredPlacement` (iOS 27) sets where a sheet appears; it's ignored when `sourceView` is set.
+
+### iOS 26.x details that are easy to miss
+
+- On iPhone, `searchController.searchBar.searchTextField` might not return the same instance each time (iOS 26 release notes). Use `UISearchBar` / `UISearchController` API instead of caching or customizing the text field; if no equivalent exists, set `navigationItem.searchBarPlacementAllowsToolbarIntegration = false`.
+- In the iOS 26 design, an action sheet without a source is centered on iPhone. Set `popoverPresentationController?.sourceItem` (or `sourceView`) to anchor it to the control that triggered it.
+- `UIPresentationController.backgroundEffect` (iOS 26.1) customizes a presentation's background; `nil` keeps the system default. Prefer the default unless the design needs a different effect.
+- `UITab.selectedImage` and `UITabGroup.isCollapsedByDefault` (iOS 26.1), and `UISearchTab.identifier` (iOS 26.4).
 
 ---
 
@@ -668,3 +709,7 @@ For iOS 26, the most critical adaptation is handling the new `interactiveContent
 - [ ] Scroll view for large-title collapse pins to `view.topAnchor`, not `safeAreaLayoutGuide.topAnchor`
 - [ ] Custom `UITabBarAppearance` sets `scrollEdgeAppearance` to prevent transparent tab bar on iOS 15–18; on iOS 26, custom tab bar appearance removed
 - [ ] iOS 26: custom pan gestures add `require(toFail:)` for `interactiveContentPopGestureRecognizer`
+- [ ] iOS 27: navigation bar minimization uses `navigationItem.navigationBarMinimization` — not the early `barMinimizeBehavior` / `barMinimizationBehavior` names
+- [ ] iOS 27 SDK: no reliance on `UIDesignRequiresCompatibility` (ignored); no hard-coded `.soft` scroll edge effect meant to match the default
+- [ ] iPhone sidebar (`sidebar.preferredPlacement = .sidebar`): destinations stay reachable when `sidebar.isAvailable` is `false`
+- [ ] Action sheets on iPhone have a `sourceItem`/`sourceView` when they should point at their trigger

@@ -95,6 +95,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 - Use `setViewControllers(_:animated:)` for deep links — not sequential push calls
 - Guard against concurrent transitions — check `transitionCoordinator` before push/pop
 - Set `prefersLargeTitles` once on the bar; use `largeTitleDisplayMode` per VC
+- iOS 27+: control bar minimization with `navigationItem.navigationBarMinimization` (not the early beta and WWDC26 names `barMinimizeBehavior` / `barMinimizationBehavior`); `prominentTabIdentifier` and `sidebar.preferredPlacement = .sidebar` (check `sidebar.isAvailable`) for tabs
 
 ### Animation — see `references/animation-patterns.md`
 - `UIView.animate` — simple one-shot animations; check `finished` in completion
@@ -151,7 +152,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 - iOS 26+: put content and styling in `updateProperties()`, keep geometry in `layoutSubviews()`. Override it and call `super`, but never call it directly — request an update with `setNeedsUpdateProperties()`
 - iOS 26+: `.flushUpdates` animation option replaces the manual `layoutIfNeeded()` steps
 - `UIScene` lifecycle: required for apps built with the iOS 27 SDK — without it the app fails to launch on iOS 27 (apps built with the iOS 26 SDK only log a warning). Adopting scenes doesn't require multiple windows. The iOS 27 SDK also requires a launch screen key in Info.plist, or the App Store rejects the upload
-- Liquid Glass (iOS 26+): standard bars adopt it automatically; gate `UIGlassEffect` with `#available` and fall back to `UIBlurEffect`
+- Liquid Glass (iOS 26+): standard bars adopt it automatically; gate `UIGlassEffect` with `#available` and fall back to `UIBlurEffect`. The `UIDesignRequiresCompatibility` opt-out is ignored in apps built with the iOS 27 SDK
 
 ## Quick Reference — Deprecated → Modern APIs
 | Deprecated / Legacy | Modern Replacement | Since |

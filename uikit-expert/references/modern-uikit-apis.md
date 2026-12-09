@@ -354,7 +354,7 @@ tabBarController.tabs = [
 tabBarController.tabBarMinimizeBehavior = .onScrollDown
 ```
 
-Tab groups appear as a single tab in the compact tab bar and expand into sections in the sidebar. Individual tabs support `preferredPlacement` options: `.fixed` (always visible), `.sidebarOnly`, and `.pinned` (trailing edge, icon only). The sidebar shows automatically on iPad landscape and can be toggled via `tabBarController.sidebar.isHidden`.
+Tab groups appear as a single tab in the compact tab bar and expand into sections in the sidebar. Individual tabs support `preferredPlacement` options: `.fixed` (always visible), `.sidebarOnly`, and `.pinned` (trailing edge, icon only). The sidebar shows automatically on iPad landscape and can be toggled via `tabBarController.sidebar.isHidden`. In iOS 27, iPhone apps can opt into the sidebar with `sidebar.preferredPlacement = .sidebar`; the system shows it only when there's room, so check `sidebar.isAvailable` and keep nested destinations reachable when it's `false`. `prominentTabIdentifier` (iOS 27) makes any tab prominent. See `references/navigation-patterns.md` section 9.
 
 ---
 
