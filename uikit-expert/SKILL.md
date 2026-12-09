@@ -1,6 +1,6 @@
 ---
 name: uikit-expert
-description: Write, review, or improve UIKit code following best practices for view controller lifecycle, Auto Layout, collection views, navigation, animation, memory management, and modern iOS 18–26 APIs. Use when building new UIKit features, refactoring existing views or view controllers, reviewing code quality, adopting modern UIKit patterns (diffable data sources, compositional layout, cell configuration), or bridging UIKit with SwiftUI. Does not cover SwiftUI-only code.
+description: Write, review, or improve UIKit code following best practices for view controller lifecycle, Auto Layout, collection views, navigation, animation, memory management, and modern iOS 18–27 APIs. Use when building new UIKit features, refactoring existing views or view controllers, reviewing code quality, adopting modern UIKit patterns (diffable data sources, compositional layout, cell configuration), or bridging UIKit with SwiftUI. Does not cover SwiftUI-only code.
 ---
 
 # UIKit Expert Skill
@@ -146,7 +146,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 - VoiceOver: set `accessibilityLabel`, `accessibilityTraits`, `accessibilityHint` on custom views
 - Use `UIAccessibilityCustomAction` for complex list item actions
 
-### Modern APIs (iOS 18–26) — see `references/modern-uikit-apis.md`
+### Modern APIs (iOS 18–27) — see `references/modern-uikit-apis.md`
 - Observation tracking: opt in with `UIObservationTrackingEnabled` on iOS 18+ (on by default in iOS 26); `@Observable` properties read in `layoutSubviews`, `viewWillLayoutSubviews`, or `configurationUpdateHandler` re-run that method when they change
 - Never write to an observed property inside a tracked method — it re-triggers the same method (update storm)
 - iOS 26+: put content and styling in `updateProperties()`, keep geometry in `layoutSubviews()`. Override it and call `super`, but never call it directly — request an update with `setNeedsUpdateProperties()`

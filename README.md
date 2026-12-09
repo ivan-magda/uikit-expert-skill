@@ -54,14 +54,15 @@ Fourteen reference files cover the surface area an agent hits when working with 
 
 Each reference is self-contained, with correct and incorrect Swift examples, a "why" for every recommendation, and a checklist at the bottom.
 
-The guidance spans iOS 13 through 26:
+The guidance spans iOS 13 through 27:
 
 - **iOS 13+**: `viewIsAppearing` (back-deployed), `UINavigationBarAppearance`
 - **iOS 14+**: `UIContentConfiguration`, `CellRegistration`, compositional layout list configuration
 - **iOS 15+**: `UIKeyboardLayoutGuide`, `reconfigureItems`, `scrollEdgeAppearance` changes
 - **iOS 17+**: `registerForTraitChanges`, custom traits, spring animation API
 - **iOS 18+**: `UIObservationTrackingEnabled` (opt-in), automatic trait tracking
-- **iOS 26+**: `updateProperties()`, `.flushUpdates`, mandatory UIScene, Liquid Glass
+- **iOS 26+**: `updateProperties()`, `.flushUpdates`, Liquid Glass, `UIScreen.main` deprecated
+- **iOS 27+**: UIScene required for apps built with the iOS 27 SDK, resizable iPhone apps, `navigationBarMinimization`, iPhone sidebar, section provider observation tracking
 
 ## Installation
 

@@ -1,6 +1,6 @@
-# Modern UIKit: the complete guide for iOS 18 through iOS 26
+# Modern UIKit: the complete guide for iOS 18 through iOS 27
 
-UIKit's 2025–2026 releases represent its most significant evolution since diffable data sources. **iOS 26 makes UIKit reactive by default** — the Observation framework now drives automatic view updates, a new `updateProperties()` lifecycle method cleanly separates content from layout, and `.flushUpdates` eliminates manual `layoutIfNeeded()` calls during animation. Meanwhile, the scene lifecycle becomes mandatory, Liquid Glass reshapes the interaction layer, and typed notifications bring compile-time safety to `NotificationCenter`. This guide covers every major API change with production-ready Swift code.
+UIKit's 2025–2026 releases represent its most significant evolution since diffable data sources. **iOS 26 makes UIKit reactive by default** — the Observation framework now drives automatic view updates, a new `updateProperties()` lifecycle method cleanly separates content from layout, and `.flushUpdates` eliminates manual `layoutIfNeeded()` calls during animation. Meanwhile, Liquid Glass reshapes the interaction layer and typed notifications bring compile-time safety to `NotificationCenter`. **iOS 27** makes the scene lifecycle a launch requirement for apps built with its SDK, adds observation tracking to compositional layout section providers, and lets iPhone apps resize on iPad and in iPhone Mirroring. This guide covers every major API change with production-ready Swift code.
 
 ---
 
@@ -544,7 +544,7 @@ UIApplication.shared.open(url) { success in
 
 ## Conclusion
 
-The iOS 18–26 era marks UIKit's transition from an imperative framework to a **reactive, declarative-friendly system**. Three changes stand out as the most impactful for existing codebases.
+The iOS 18–27 era marks UIKit's transition from an imperative framework to a **reactive, declarative-friendly system**. Three changes stand out as the most impactful for existing codebases.
 
 First, **automatic observation tracking** (available today on iOS 18 with a single plist key) eliminates manual invalidation patterns that have plagued UIKit development for over a decade. The new `updateProperties()` phase in iOS 26 makes the separation of content updates from layout geometry both natural and enforced by the framework.
 
