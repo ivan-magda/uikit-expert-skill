@@ -1,5 +1,5 @@
 {
-  "context": "Tests whether the agent correctly places UIViewController lifecycle work in the right methods (viewIsAppearing for geometry-dependent scroll, viewDidLoad for setup), follows constraint best practices (activate[], no remove/recreate, identifiers, priority ≤999), and animates layout changes correctly (constant update + layoutIfNeeded on superview).",
+  "context": "Tests whether the agent correctly places UIViewController lifecycle work in the right methods (viewIsAppearing for geometry-dependent scroll, viewDidLoad for setup), follows constraint best practices (activate[], no remove/recreate, identifiers, priority ≤999), and animates layout changes correctly (constant update + layoutIfNeeded on superview, or the .flushUpdates option on iOS 26+).",
   "type": "weighted_checklist",
   "checklist": [
     {
@@ -33,8 +33,8 @@
       "max_score": 12
     },
     {
-      "name": "Animation uses layoutIfNeeded on superview",
-      "description": "The expand/collapse animation calls layoutIfNeeded() inside a UIView.animate block on the superview (or view) — NOT by deactivating/reactivating constraints inside the animation block",
+      "name": "Constraint animation flushes layout correctly",
+      "description": "The expand/collapse animation changes the stored constraint's constant and animates it either by calling layoutIfNeeded() on the superview (or view) inside a UIView.animate block, or with the .flushUpdates animation option (iOS 26+, behind #available when the deployment target is lower) — NOT by deactivating/reactivating constraints inside the animation block",
       "max_score": 10
     },
     {

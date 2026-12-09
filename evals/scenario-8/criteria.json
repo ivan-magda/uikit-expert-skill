@@ -1,5 +1,5 @@
 {
-  "context": "Tests an ArticleCardView UIView subclass for correct Dynamic Type support, dark mode semantic colors, trait change registration using the modern iOS 17+ API, VoiceOver accessibility properties, and a retain-cycle-free CADisplayLink shimmer animation via the weak proxy pattern.",
+  "context": "Tests an ArticleCardView UIView subclass for correct Dynamic Type support, dark mode semantic colors, trait change handling (registerForTraitChanges on iOS 17+, or automatic trait tracking), VoiceOver accessibility properties, and a retain-cycle-free CADisplayLink shimmer animation via the weak proxy pattern.",
   "type": "weighted_checklist",
   "checklist": [
     {
@@ -24,12 +24,12 @@
     },
     {
       "name": "CGColor re-resolved on trait change",
-      "description": "Any CALayer border color (CGColor) is re-resolved inside a trait-change handler — not only set once at initialization",
+      "description": "Any CALayer border color (CGColor) is re-resolved with resolvedColor(with: traitCollection) when the appearance changes — either inside a trait-change handler, or in a method UIKit re-runs for trait changes through automatic trait tracking (layoutSubviews(), draw(_:), or updateProperties() on iOS 26+) — not only set once at initialization",
       "max_score": 12
     },
     {
-      "name": "registerForTraitChanges used",
-      "description": "Trait changes are registered via registerForTraitChanges(_:handler:) or registerForTraitChanges(_:target:action:). If the implementation supports a deployment target below iOS 17, the registration is gated with #available(iOS 17, *)",
+      "name": "Modern trait-change handling",
+      "description": "Explicit trait-change observation uses registerForTraitChanges(_:handler:) or registerForTraitChanges(_:target:action:), gated with #available(iOS 17, *) if the implementation supports a deployment target below iOS 17. An implementation that instead reads traits in a method covered by automatic trait tracking (layoutSubviews(), draw(_:), or updateProperties() on iOS 26+) also passes",
       "max_score": 12
     },
     {
