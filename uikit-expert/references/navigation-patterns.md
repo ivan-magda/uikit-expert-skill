@@ -212,7 +212,7 @@ iOS 13 introduced `UINavigationBarAppearance` with four slots resolved on two ax
 
 When a slot is `nil`, UIKit falls back to the next most relevant appearance, checking the top `navigationItem` before the bar at each step (fallback order documented in `UINavigationBar.h`):
 
-- **At scroll edge:** `scrollEdgeAppearance → standardAppearance`. If the bar's own `scrollEdgeAppearance` is `nil`, the bar uses `standardAppearance` with a **transparent background**.
+- **At scroll edge:** `scrollEdgeAppearance → standardAppearance`. If both the top item's and the bar's `scrollEdgeAppearance` are `nil`, the bar uses `standardAppearance` with a **transparent background**.
 - **Compact height:** `compactAppearance → standardAppearance`.
 - **Compact height at scroll edge:** `compactScrollEdgeAppearance → scrollEdgeAppearance → compactAppearance → standardAppearance` — the regular scroll-edge appearance wins over the compact one.
 
@@ -660,7 +660,7 @@ For iOS 26, the most critical adaptation is handling the new `interactiveContent
 
 - [ ] Custom bar appearance configures all 4 `UINavigationBarAppearance` slots (standard, scrollEdge, compact, compactScrollEdge); on iOS 26+, the system appearance is preferred
 - [ ] Appearance set on `navigationItem` (per-VC, in `viewDidLoad`) — not on `navigationBar` in `viewWillAppear`
-- [ ] With a custom appearance, the bar's `scrollEdgeAppearance` explicitly set — a `nil` bar slot makes the bar transparent at the scroll edge on iOS 15+ (a `nil` item slot intentionally inherits the bar's)
+- [ ] With a custom appearance, `scrollEdgeAppearance` set on the top item or the bar — when both are `nil`, the bar turns transparent at the scroll edge on iOS 15+
 - [ ] Concurrent transition guard: check `transitionCoordinator` before push/pop, chain via completion
 - [ ] `setViewControllers(_:animated:)` used for deep links — not sequential push calls
 - [ ] `prefersLargeTitles` set once on the bar; `largeTitleDisplayMode` set per VC in `viewDidLoad`
