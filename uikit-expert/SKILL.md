@@ -139,7 +139,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 
 ### Adaptive Layout & Accessibility — see `references/adaptive-appearance.md`
 - Use `registerForTraitChanges` (iOS 17+) instead of deprecated `traitCollectionDidChange`; when the deployment target is below iOS 17, gate the registration with `#available` and keep `traitCollectionDidChange` as the fallback
-- Don't base layout on `userInterfaceIdiom` or interface orientation: in iOS 27, iPhone apps resize freely on iPad and in iPhone Mirroring while keeping the phone idiom. Use size classes and the view's own bounds; read scale from `traitCollection.displayScale` and the screen from `view.window?.windowScene?.screen`, not `UIScreen.main` (deprecated in iOS 26)
+- Don't base layout on `userInterfaceIdiom` or interface orientation: iPhone apps built with the iOS 27 SDK resize freely on iPad and in iPhone Mirroring while keeping the phone idiom. Use size classes and the view's own bounds; read scale from `traitCollection.displayScale` and the screen from `view.window?.windowScene?.screen`, not `UIScreen.main` (deprecated in iOS 26)
 - With the iOS 27 SDK, a presented view controller inherits traits through the presentation's view hierarchy, not directly from its `UIPresentationController` — re-test trait overrides in custom presentations
 - Dynamic Type: `UIFont.preferredFont(forTextStyle:)` + `adjustsFontForContentSizeCategory = true`
 - Dark mode: use semantic colors (`.label`, `.systemBackground`); re-resolve CGColor on trait changes with `resolvedColor(with: traitCollection).cgColor` — outside layout/draw callbacks and trait-change handlers the current trait collection is not guaranteed
@@ -152,7 +152,7 @@ dataSource.apply(snapshot, animatingDifferences: true)
 - iOS 26+: put content and styling in `updateProperties()`, keep geometry in `layoutSubviews()`. Override it and call `super`, but never call it directly — request an update with `setNeedsUpdateProperties()`
 - iOS 26+: `.flushUpdates` animation option replaces the manual `layoutIfNeeded()` steps
 - `UIScene` lifecycle: required for apps built with the iOS 27 SDK — without it the app fails to launch on iOS 27 (apps built with the iOS 26 SDK only log a warning). Adopting scenes doesn't require multiple windows. The iOS 27 SDK also requires a launch screen key in Info.plist, or the App Store rejects the upload
-- Liquid Glass (iOS 26+): standard bars adopt it automatically; gate `UIGlassEffect` with `#available` and fall back to `UIBlurEffect`. The `UIDesignRequiresCompatibility` opt-out is ignored in apps built with the iOS 27 SDK
+- Liquid Glass (iOS 26+): standard bars adopt it automatically; gate `UIGlassEffect` with `#available` and fall back to `UIBlurEffect`. The system ignores the `UIDesignRequiresCompatibility` opt-out when you build for iOS 27 or later
 
 ## Quick Reference — Deprecated → Modern APIs
 | Deprecated / Legacy | Modern Replacement | Since |

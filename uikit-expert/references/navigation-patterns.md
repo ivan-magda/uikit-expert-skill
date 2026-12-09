@@ -567,7 +567,7 @@ if #available(iOS 26, *) {
 }
 ```
 
-Apple's updated guidance in TN3106: *"Starting in iOS 26, reduce your use of custom backgrounds in navigation elements. Prefer to remove custom effects and let the system determine the navigation bar background appearance."* To temporarily opt out of Liquid Glass entirely, set `UIDesignRequiresCompatibility = YES` in Info.plist (supported only as a transitional measure). The system ignores this key in apps built with the iOS 27 SDK, so it only helps while you still build with Xcode 26.
+Apple's updated guidance in TN3106: *"Starting in iOS 26, reduce your use of custom backgrounds in navigation elements. Prefer to remove custom effects and let the system determine the navigation bar background appearance."* To temporarily opt out of Liquid Glass entirely, set `UIDesignRequiresCompatibility = YES` in Info.plist (supported only as a transitional measure). Apple's documentation says the system ignores this key when you build for iOS 27 or later, so don't rely on it once you build with Xcode 27.
 
 Transitions in iOS 26 are now **fluid and interruptible** — users can interact with content during animations, swipe back immediately after a wrong tap, or tap back multiple times rapidly without crashes. This reduces (but does not eliminate) the need for the `SafeNavigationController` pattern described in Section 2.
 
@@ -647,7 +647,7 @@ The accessory exposes its current state via the `tabAccessoryEnvironment` trait 
 
 ### Migration checklist for iOS 26
 
-Adopting the new floating tab bar requires five steps: (1) recompile with Xcode 26 for automatic Liquid Glass; (2) remove custom `UITabBarAppearance` and `backgroundColor` overrides behind `#available(iOS 26, *)` checks; (3) ensure scroll views extend to the bottom of the screen so the glass effect renders correctly; (4) migrate from `viewControllers` to the `UITab` API (iOS 18+) for sidebar support; (5) replace custom floating toolbars above the tab bar with `UITabAccessory`. Set `UIDesignRequiresCompatibility = YES` as a temporary escape hatch if your app is severely broken — only while you build with the iOS 26 SDK; the iOS 27 SDK ignores the key.
+Adopting the new floating tab bar requires five steps: (1) recompile with Xcode 26 for automatic Liquid Glass; (2) remove custom `UITabBarAppearance` and `backgroundColor` overrides behind `#available(iOS 26, *)` checks; (3) ensure scroll views extend to the bottom of the screen so the glass effect renders correctly; (4) migrate from `viewControllers` to the `UITab` API (iOS 18+) for sidebar support; (5) replace custom floating toolbars above the tab bar with `UITabAccessory`. Set `UIDesignRequiresCompatibility = YES` as a temporary escape hatch if your app is severely broken — don't rely on it once you build for iOS 27, when the system ignores the key.
 
 ---
 
@@ -685,9 +685,9 @@ Early iOS 27 betas had `navigationItem.barMinimizeBehavior` and `barMinimization
 
 ### iPhone Duo and vertical bars (iOS 27.1)
 
-On iPhone Duo, an app built with the iOS 27.1 SDK extends to the screen edge, and its standard navigation and toolbar buttons lay out vertically under the status bar — without any new API calls. Check that every action stays reachable, and gate these iOS 27.1 APIs with `#available(iOS 27.1, *)`:
+On iPhone Duo, an app built with the iOS 27.1 SDK extends to the screen edge, and its standard navigation and toolbar buttons can lay out vertically under the status bar — on the outer display and on the inner display in landscape; the inner display in portrait keeps horizontal bars. This happens without any new API calls. Check that every action stays reachable, and gate these iOS 27.1 APIs with `#available(iOS 27.1, *)`:
 
-- **`UIBarButtonItem.axisBehavior`** — `.automatic`, `.horizontalOnly`, or `.verticalPreferred`. A `.horizontalOnly` item isn't shown at all when no horizontal bar is present, so give essential actions another route or leave them `.automatic`.
+- **`UIBarButtonItem.axisBehavior`** — `.automatic`, `.horizontalOnly`, or `.verticalPreferred`. A `.horizontalOnly` item isn't shown at all when no horizontal bar is present, so give essential actions another route. UIKit keeps custom views horizontal by default; set `.verticalPreferred` when a custom view also works in a vertical bar.
 - **`UIViewController.preferredVerticalBarBehavior`** — override it to return `.disabled` when horizontal bars suit the screen's content better (default `.automatic`). Containers forward the choice with `childForPreferredVerticalBarBehavior`; call `setNeedsUpdateOfVerticalBarConfiguration()` after it changes.
 - **`UINavigationItem.verticalBarCompressionBehavior`** — `.automatic`, `.prefersBarItems`, or `.prefersTabBar`: which items compress first when the tab bar and bar items share the vertical bar.
 

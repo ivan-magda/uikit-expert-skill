@@ -266,7 +266,7 @@ With iPadOS 16+ **Stage Manager** and resizable windows, apps can encounter arbi
 
 ### Resizable environments in iOS 27
 
-In iOS 27, iPhone apps are fully resizable in iPhone Mirroring on macOS 27, and an iPhone-only app running on iPad resizes like any iPad app. That breaks several assumptions:
+In iOS 27, once you rebuild with the iOS 27 SDK, iPhone apps are fully resizable in iPhone Mirroring on macOS 27, and an iPhone-only app running on iPad resizes like any iPad app (WWDC26 Platforms State of the Union). That breaks several assumptions:
 
 - **The idiom says nothing about available space.** An iPhone app on iPad or in iPhone Mirroring keeps the phone idiom while it resizes. Don't make layout decisions from `userInterfaceIdiom`; use size classes, or the size of the view itself.
 - **Interface orientation isn't a layout input.** In iOS 27, supported interface orientations are only a preference: in continuously resizable environments the system stops honoring them once the window is resized (discrete resizing with `UIRequiresFullScreen`, below, still honors them), and the reported orientation no longer tells you the window's shape (Apple notes that in iPhone Mirroring the app runs in portrait orientation regardless of the window's aspect ratio). Use size classes or the view's bounds.
@@ -283,7 +283,7 @@ override func viewDidLayoutSubviews() {
 ```
 
 - **`UIRequiresFullScreen` no longer opts out of resizing** in resizable environments for apps built with the iOS 27 SDK (TN3192). It enables discrete resizing instead: each resize arrives as a move to a new `UIScreen` with updated bounds. Apple positions it for games; other apps should support continuous resizing.
-- **iPhone Duo.** On the foldable iPhone, standard layout depends on the SDK the app is built with, even if the app calls no new API. On the open inner display, an app built with an earlier SDK keeps a familiar size and aspect ratio; an iOS 27 SDK build extends to the left of the status bar area; an iOS 27.1 SDK build extends to the screen edge, with standard navigation and toolbar buttons laid out vertically under the status bar (Apple tech talk "Prepare your app for iPhone Duo"). Layout that follows the view's bounds and safe area adapts. For custom two-pane or hinge-aware layouts, iOS 27.1 adds `UIArrangementViewController`, `UIView.reservedRegions(kind:options:)`, and `UIHingeInteraction` — gate them with `#available(iOS 27.1, *)`, not `iOS 27`.
+- **iPhone Duo.** On the foldable iPhone, standard layout depends on the SDK the app is built with, even if the app calls no new API. On the open inner display, an app built with an earlier SDK keeps a familiar size and aspect ratio; an iOS 27 SDK build extends to the left of the status bar area; an iOS 27.1 SDK build extends to the screen edge, and standard navigation and toolbar buttons can lay out vertically under the status bar (on the outer display and the inner display in landscape; inner portrait keeps horizontal bars) (Apple tech talk "Prepare your app for iPhone Duo"). Layout that follows the view's bounds and safe area adapts. For custom two-pane or hinge-aware layouts, iOS 27.1 adds `UIArrangementViewController`, `UIView.reservedRegions(kind:options:)`, and `UIHingeInteraction` — gate them with `#available(iOS 27.1, *)`, not `iOS 27`.
 
 ---
 
