@@ -283,7 +283,27 @@ override func viewDidLayoutSubviews() {
 ```
 
 - **`UIRequiresFullScreen` no longer opts out of resizing** in resizable environments for apps built with the iOS 27 SDK (TN3192). It enables discrete resizing instead: each resize arrives as a move to a new `UIScreen` with updated bounds. Apple positions it for games; other apps should support continuous resizing.
-- **iPhone Duo.** On the foldable iPhone, standard layout depends on the SDK the app is built with, even if the app calls no new API. On the open inner display, an app built with an earlier SDK keeps a familiar size and aspect ratio; an iOS 27 SDK build extends to the left of the status bar area; an iOS 27.1 SDK build extends to the screen edge, and standard navigation and toolbar buttons can lay out vertically under the status bar (on the outer display and the inner display in landscape; inner portrait keeps horizontal bars) (Apple tech talk "Prepare your app for iPhone Duo"). Layout that follows the view's bounds and safe area adapts. For custom two-pane or hinge-aware layouts, iOS 27.1 adds `UIArrangementViewController`, `UIView.reservedRegions(kind:options:)`, and `UIHingeInteraction` — gate them with `#available(iOS 27.1, *)`, not `iOS 27`.
+- **iPhone Duo.** On the foldable iPhone, standard layout depends on the SDK the app is built with, even if the app calls no new API. On the open inner display, an app built with an earlier SDK keeps a familiar size and aspect ratio; an iOS 27 SDK build extends to the left of the status bar area; an iOS 27.1 SDK build extends to the screen edge, and standard navigation and toolbar buttons can lay out vertically under the status bar (on the outer display and the inner display in landscape; inner portrait keeps horizontal bars) (Apple tech talk "Prepare your app for iPhone Duo"). Layout that follows the view's bounds and safe area adapts. Safe-area insets often differ between sides there (a vertical bar adds a leading or trailing inset), so use `view.bounds.inset(by: view.safeAreaInsets)` instead of doubling one side's inset.
+
+### Fold-aware layout on iPhone Duo (iOS 27.1)
+
+Most screens need none of this: system containers, bars, alerts, menus, and sheets already avoid the fold and the cameras. Use these APIs for content you position yourself, and gate them with `#available(iOS 27.1, *)`, not `iOS 27`.
+
+- **Reserved regions.** `func reservedRegions(kind: UIView.ReservedRegion.Kind, options: UIView.ReservedRegion.QueryOptions = []) -> [UIView.ReservedRegion]`. Kinds are `.division` (the fold) and `.occlusion` (cameras, the Dynamic Island). Each region's `frame` is in the receiving view's coordinates and already includes its `margins`. Read regions in `layoutSubviews()`, `updateConstraints()`, or another method with automatic observation tracking — UIKit runs it again when the regions change. By default only active regions come back: the fold is active only while the device is partially folded, so a flat inner display returns no division. Use active regions to move controls out of the way; pass `.includeInactive` (and check `isActive`) for decisions that shouldn't flip with the hinge, such as whether a layout has two halves. Scrolling containers don't split their content around the fold.
+- **Hinge.** `UIHingeInteraction` reports the hinge angle and status for input and effects, such as a game control. Don't drive layout from it, including calling `setNeedsLayout()` from its handler; read reserved regions in a tracked layout method instead.
+- **Two related view controllers.** `UIArrangementViewController` lays out a primary and a secondary view controller around the fold: `.split` places them side by side or stacked, `.overlay` layers the primary over the secondary and moves them apart when the device is folded. It has no navigation of its own — keep navigation outside it, for example by making it the root of a `UINavigationController`. Don't put navigation, split view, or tab bar controllers inside it, don't place it inside a `UISplitViewController` column, and keep it out of scroll and collection views. For list–detail navigation, keep `UISplitViewController`.
+
+```swift
+if #available(iOS 27.1, *) {
+    let arrangement = UIArrangementViewController()
+    arrangement.setViewController(PlayerViewController(), for: .primary)
+    arrangement.setViewController(UpNextViewController(), for: .secondary)
+    arrangement.updateArrangement(.split.axes(.horizontal)) // only the primary when taller than wide
+    navigationController.setViewControllers([arrangement], animated: false)
+} else {
+    navigationController.setViewControllers([PlayerViewController()], animated: false)
+}
+```
 
 ---
 
