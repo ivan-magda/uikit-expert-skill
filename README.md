@@ -11,6 +11,8 @@ An AI agent skill for writing correct, performant, modern UIKit code in Swift.
 - [Features](#features)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Troubleshooting](#troubleshooting)
+- [Support](#support)
 - [Project Structure](#project-structure)
 - [Contributing](#contributing)
 - [License](#license)
@@ -108,10 +110,12 @@ Claude Code prompts each team member to install the skill when they open the pro
 ### Manual install
 
 1. Clone this repository.
-2. Install or symlink the `uikit-expert/` folder following your tool's official skills docs:
+2. Install or symlink the [`plugin/skills/uikit-expert/`](plugin/skills/uikit-expert/) folder following your tool's official skills docs:
    - [Codex: where to save skills](https://developers.openai.com/codex/skills/#where-to-save-skills)
    - [Claude: using skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#using-skills)
    - [Cursor: enabling skills](https://cursor.com/docs/context/skills#enabling-skills)
+
+If you linked the previous `uikit-expert/` folder, repoint your link to `plugin/skills/uikit-expert/`.
 
 ## Usage
 
@@ -119,33 +123,46 @@ Once the skill is installed, ask your agent to use it for any UIKit task. For ex
 
 > Use the uikit-expert skill to review the current UIKit code for lifecycle, memory management, and performance issues.
 
+> Use uikit-expert to fix a collection view cell that shows the previous image after reuse.
+
+> Use uikit-expert to build a UIKit form that keeps the active text field above a floating keyboard.
+
 The agent reads `SKILL.md`, picks the matching workflow, and pulls in the relevant reference file. To confirm it loaded, check that the agent cites the workflow and checklists from `SKILL.md` and jumps into a specific reference file for your task.
+
+## Troubleshooting
+
+For a manual install, check that the folder contains both `SKILL.md` and `references/`. The root `uikit-expert/` folder holds Tessl metadata. Run `npx skills list` in your project or `npx skills list -g` for global installs. In Claude Code, check `claude plugin details uikit-expert@uikit-expert-skill`. Refresh the marketplace and update the plugin if you see an older version.
+
+## Support
+
+[Open a GitHub issue](https://github.com/ivan-magda/uikit-expert-skill/issues) with the install method, tool version and a minimal example. Remove private data from any code or logs.
 
 ## Project Structure
 
 ```
 uikit-expert-skill/
-├── .claude-plugin/
-│   ├── plugin.json                  # Claude Code plugin manifest
-│   └── marketplace.json             # Claude Code marketplace catalog
-├── AGENTS.md                        # Meta-rules for AI agents authoring the skill
-└── uikit-expert/
-    ├── SKILL.md                     # Workflow router (entry point)
-    └── references/
-        ├── view-controller-lifecycle.md
-        ├── auto-layout.md
-        ├── modern-collection-views.md
-        ├── cell-configuration.md
-        ├── list-performance.md
-        ├── navigation-patterns.md
-        ├── animation-patterns.md
-        ├── memory-management.md
-        ├── concurrency-main-thread.md
-        ├── uikit-swiftui-interop.md
-        ├── image-loading.md
-        ├── keyboard-scroll.md
-        ├── adaptive-appearance.md
-        └── modern-uikit-apis.md
+├── .claude-plugin/marketplace.json
+├── AGENTS.md
+├── uikit-expert/.tessl-plugin/plugin.json
+└── plugin/
+    ├── .claude-plugin/               # Claude plugin manifest and icon
+    └── skills/uikit-expert/
+        ├── SKILL.md                 # Workflow router
+        └── references/
+            ├── view-controller-lifecycle.md
+            ├── auto-layout.md
+            ├── modern-collection-views.md
+            ├── cell-configuration.md
+            ├── list-performance.md
+            ├── navigation-patterns.md
+            ├── animation-patterns.md
+            ├── memory-management.md
+            ├── concurrency-main-thread.md
+            ├── uikit-swiftui-interop.md
+            ├── image-loading.md
+            ├── keyboard-scroll.md
+            ├── adaptive-appearance.md
+            └── modern-uikit-apis.md
 ```
 
 ## Contributing

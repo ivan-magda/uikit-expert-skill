@@ -16,4 +16,10 @@ jobs:
       - uses: tesslio/setup-tessl@v2
         with:
           token: ${{ secrets.TESSL_TOKEN }}
-      - run: tessl plugin publish ./uikit-expert --workspace ivan-magda
+      - name: Assemble and publish the UIKit skill
+        run: |
+          stage=$(mktemp -d)
+          cp -R plugin/skills/uikit-expert/. "$stage/"
+          cp -R uikit-expert/.tessl-plugin "$stage/"
+          tessl plugin lint "$stage"
+          tessl plugin publish "$stage" --workspace ivan-magda

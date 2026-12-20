@@ -508,7 +508,7 @@ A handy factory extension keeps call sites tidy:
 ```swift
 extension UIColor {
     static func dynamic(light: UIColor, dark: UIColor) -> UIColor {
-        UIColor { $0.userInterfaceStyle == .dark ? dark : light }
+        UIColor { traits in traits.userInterfaceStyle == .dark ? dark : light }
     }
 }
 
@@ -519,7 +519,7 @@ static let cardBorder = UIColor.dynamic(
 )
 ```
 
-Dynamic provider colors resolve on every draw pass, so they work correctly with `backgroundColor`, `tintColor`, and attributed strings — but they still produce a frozen `CGColor` if you access `.cgColor`.
+UIKit resolves dynamic colors when it draws backgrounds, tinted controls and attributed strings. Reading `.cgColor` captures a fixed color for the current traits.
 
 ### `UIAppearance` does not live-update
 
