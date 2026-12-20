@@ -115,7 +115,7 @@ Claude Code prompts each team member to install the skill when they open the pro
    - [Claude: using skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#using-skills)
    - [Cursor: enabling skills](https://cursor.com/docs/context/skills#enabling-skills)
 
-If you linked the previous `uikit-expert/` folder, repoint your link to `plugin/skills/uikit-expert/`.
+If you linked `uikit-expert/` before 1.4.1, updating your clone to 1.4.3 restores that link. The old path now points to `plugin/skills/uikit-expert/`. If your checkout does not support symlinks, use the latter path directly.
 
 ## Usage
 
@@ -131,7 +131,13 @@ The agent reads `SKILL.md`, picks the matching workflow, and pulls in the releva
 
 ## Troubleshooting
 
-For a manual install, check that the folder contains both `SKILL.md` and `references/`. The root `uikit-expert/` folder holds Tessl metadata. Run `npx skills list` in your project or `npx skills list -g` for global installs. In Claude Code, check `claude plugin details uikit-expert@uikit-expert-skill`. Refresh the marketplace and update the plugin if you see an older version.
+If `npx skills update -g` reports `No matching skills found` for an installation from 1.4.0, reinstall once with the same agents selected. This updates the saved path to `plugin/skills/uikit-expert/SKILL.md`.
+
+```sh
+npx skills add https://github.com/ivan-magda/uikit-expert-skill --skill uikit-expert -g
+```
+
+For a manual install, check that the folder contains both `SKILL.md` and `references/`. Run `npx skills list` in your project or `npx skills list -g` for global installs. In Claude Code, check `claude plugin details uikit-expert@uikit-expert-skill`. Refresh the marketplace and update the plugin if you see an older version.
 
 ## Support
 
@@ -143,7 +149,8 @@ For a manual install, check that the folder contains both `SKILL.md` and `refere
 uikit-expert-skill/
 ├── .claude-plugin/marketplace.json
 ├── AGENTS.md
-├── uikit-expert/.tessl-plugin/plugin.json
+├── packaging/tessl-plugin.json
+├── uikit-expert -> plugin/skills/uikit-expert
 └── plugin/
     ├── README.md                     # Directory overview and examples
     ├── .claude-plugin/               # Claude plugin manifest

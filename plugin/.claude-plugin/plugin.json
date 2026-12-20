@@ -1,6 +1,6 @@
 {
   "name": "uikit-expert",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "An AI agent skill for writing correct, performant, modern UIKit code in Swift.",
   "author": {
     "name": "Ivan Magda"

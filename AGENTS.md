@@ -151,7 +151,7 @@ If unsure, err on the side of excluding content. It's better to have a focused, 
 
 ## Plugin files
 
-Edit `plugin/skills/uikit-expert/SKILL.md` and its `references/` folder. Keep project instructions and tests outside `plugin/`.
+Edit `plugin/skills/uikit-expert/SKILL.md` and its `references/` folder. Keep the root `uikit-expert` symlink for existing manual installs. Keep project instructions, tests and `packaging/tessl-plugin.json` outside `plugin/`.
 
 ## Release checks
 
