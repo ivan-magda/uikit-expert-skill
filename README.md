@@ -145,7 +145,7 @@ uikit-expert-skill/
 ├── AGENTS.md
 ├── uikit-expert/.tessl-plugin/plugin.json
 └── plugin/
-    ├── .claude-plugin/               # Claude plugin manifest and icon
+    ├── .claude-plugin/               # Claude plugin manifest
     └── skills/uikit-expert/
         ├── SKILL.md                 # Workflow router
         └── references/

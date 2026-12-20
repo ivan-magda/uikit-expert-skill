@@ -8,9 +8,12 @@ Run these checks from the repository root.
 
 ```sh
 claude plugin validate --strict .
-claude plugin validate --strict --profile directory ./plugin
+claude plugin validate --strict ./plugin
+claude plugin validate --profile directory ./plugin
 npx skills add . --list
 ```
+
+The Directory bundle contains no images. Keep the artwork in `assets/` outside the bundle. Expect the `ICON_MISSING` advisory in the Directory profile. Resolve any other finding before release.
 
 In a clean project, install from the PR branch with `npx skills add https://github.com/ivan-magda/uikit-expert-skill/tree/<branch>` and try each skill by name. For upgrades, keep a second project on the prior version. After merging, run `npx skills update -p --source ivan-magda/uikit-expert-skill` there and check the paths and commit in `skills-lock.json`.
 
