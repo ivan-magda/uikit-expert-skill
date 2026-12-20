@@ -135,7 +135,7 @@ func makeUIView(context: Context) -> UITextField {
     textField.text = text  // Never updates when binding changes!
     return textField
 }
-func updateUIView(_ uiView: UITextField, context: Context) { }  // Missing the binding update
+func updateUIView(_ uiView: UITextField, context: Context) { }  // Empty!
 ```
 
 ### Guarding against infinite update loops
@@ -195,7 +195,7 @@ The lifecycle mirrors UIViewRepresentable: `makeCoordinator()` → `makeUIViewCo
 // ✅ CORRECT: PHPicker with full lifecycle handling
 struct ImagePicker: UIViewControllerRepresentable {
     @Binding var selectedImage: UIImage?
-    @Environment(\.dismiss) var dismiss
+    @Environment(\EnvironmentValues.dismiss) var dismiss
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -413,7 +413,7 @@ extension AppThemeKey: UITraitBridgedEnvironmentKey {
 // UIKit → SwiftUI: set trait override on scene, window, or VC
 windowScene.traitOverrides.appTheme = .monochrome
 // SwiftUI reads it automatically:
-@Environment(\.appTheme) private var theme
+@Environment(\EnvironmentValues.appTheme) private var theme
 ```
 
 ### ObservableObject for iOS 13–16 deployment targets
