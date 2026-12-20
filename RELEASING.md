@@ -1,6 +1,6 @@
 # Releasing UIKit Expert
 
-Use `vX.Y.Z` tags. Keep the root marketplace version, its plugin entry, the Claude manifest and `uikit-expert/.tessl-plugin/plugin.json` in sync without the v prefix. Pushing a v-tag triggers Tessl publication. Do this only for an approved release.
+Use `vX.Y.Z` tags. Keep the root marketplace version, its plugin entry, the Claude manifest and `packaging/tessl-plugin.json` in sync without the v prefix. Pushing a v-tag triggers Tessl publication. Do this only for an approved release.
 
 ## Before merging
 
@@ -11,7 +11,10 @@ claude plugin validate --strict .
 claude plugin validate --strict ./plugin
 claude plugin validate --profile directory ./plugin
 npx skills add . --list
+sh tests/check-install.sh
 ```
+
+To test an existing manual link, create it against the root `uikit-expert/` folder in a disposable checkout of v1.4.0. Update that checkout to the candidate without changing the link. Run `sh tests/check-install.sh /path/to/the/link` from the updated checkout. Repeat with the skill directory installed by each package manager. A link can resolve to a directory that has no skill, as it did in 1.4.1 and 1.4.2.
 
 The Directory bundle contains no images. Keep the artwork in `assets/` outside the bundle. Expect the `ICON_MISSING` advisory in the Directory profile. Resolve any other finding before release.
 
@@ -22,7 +25,8 @@ Test the Tessl package from the repository root without publishing. The tag work
 ```sh
 stage=$(mktemp -d)
 cp -R plugin/skills/uikit-expert/. "$stage/"
-cp -R uikit-expert/.tessl-plugin "$stage/"
+mkdir "$stage/.tessl-plugin"
+cp packaging/tessl-plugin.json "$stage/.tessl-plugin/plugin.json"
 tessl plugin lint "$stage"
 tessl plugin pack "$stage" --output "$stage.tgz"
 ```
