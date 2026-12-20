@@ -148,3 +148,11 @@ If unsure, err on the side of excluding content. It's better to have a focused, 
 **Avoid**: Formatting, architecture, tools, Swift language features
 **Tone**: Factual, helpful, non-prescriptive
 **Goal**: Make agents UIKit experts without enforcing opinions
+
+## Plugin files
+
+Edit `plugin/skills/uikit-expert/SKILL.md` and its `references/` folder. Keep project instructions and tests outside `plugin/`.
+
+## Release checks
+
+See [RELEASING.md](RELEASING.md) for installation checks, versioning and the Claude Directory path.

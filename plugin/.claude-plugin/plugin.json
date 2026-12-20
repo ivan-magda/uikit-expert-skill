@@ -1,0 +1,24 @@
+{
+  "name": "uikit-expert",
+  "version": "1.4.1",
+  "description": "An AI agent skill for writing correct, performant, modern UIKit code in Swift.",
+  "author": {
+    "name": "Ivan Magda"
+  },
+  "repository": "https://github.com/ivan-magda/uikit-expert-skill",
+  "license": "MIT",
+  "keywords": [
+    "swift",
+    "uikit",
+    "ios",
+    "apple",
+    "auto-layout",
+    "collection-views",
+    "memory-management",
+    "performance"
+  ],
+  "displayName": "UIKit Expert",
+  "documentationUrl": "https://github.com/ivan-magda/uikit-expert-skill#readme",
+  "supportUrl": "https://github.com/ivan-magda/uikit-expert-skill/issues",
+  "homepage": "https://github.com/ivan-magda/uikit-expert-skill"
+}

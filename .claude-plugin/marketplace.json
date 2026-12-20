@@ -1,19 +1,19 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "uikit-expert-skill",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "owner": {
     "name": "Ivan Magda"
   },
   "metadata": {
-    "description": "UIKit best practices for lifecycle, Auto Layout, collection views, memory management, and modern API adoption."
+    "description": "An AI agent skill for writing correct, performant, modern UIKit code in Swift."
   },
   "plugins": [
     {
       "name": "uikit-expert",
-      "description": "Expert UIKit guidance for lifecycle, Auto Layout, collection views, memory management, concurrency, and modern API adoption.",
+      "description": "An AI agent skill for writing correct, performant, modern UIKit code in Swift.",
       "repository": "https://github.com/ivan-magda/uikit-expert-skill",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "author": {
         "name": "Ivan Magda"
       },
@@ -29,7 +29,10 @@
         "memory-management",
         "performance"
       ],
-      "source": "./"
+      "source": "./plugin",
+      "skills": [
+        "./skills/uikit-expert"
+      ]
     }
   ]
 }
