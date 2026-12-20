@@ -131,6 +131,12 @@ The agent reads `SKILL.md`, picks the matching workflow, and pulls in the releva
 
 ## Troubleshooting
 
+If `npx skills update -g` reports `No matching skills found` for an installation from 1.4.0, reinstall once with the same agents selected. This updates the saved path to `plugin/skills/uikit-expert/SKILL.md`.
+
+```sh
+npx skills add https://github.com/ivan-magda/uikit-expert-skill --skill uikit-expert -g
+```
+
 For a manual install, check that the folder contains both `SKILL.md` and `references/`. Run `npx skills list` in your project or `npx skills list -g` for global installs. In Claude Code, check `claude plugin details uikit-expert@uikit-expert-skill`. Refresh the marketplace and update the plugin if you see an older version.
 
 ## Support
