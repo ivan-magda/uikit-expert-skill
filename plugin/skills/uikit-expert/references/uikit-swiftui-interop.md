@@ -135,7 +135,7 @@ func makeUIView(context: Context) -> UITextField {
     textField.text = text  // Never updates when binding changes!
     return textField
 }
-func updateUIView(_ uiView: UITextField, context: Context) { }  // Empty!
+func updateUIView(_ uiView: UITextField, context: Context) { }  // Missing the binding update
 ```
 
 ### Guarding against infinite update loops
